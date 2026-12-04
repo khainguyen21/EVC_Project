@@ -236,21 +236,26 @@ body {
 .footer__link {
   display: inline-block;
   padding: 8px 4px;
-  color: var(--green-ink, var(--primary-color));
+  color: inherit;
   font-size: 1rem;
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 3px;
 }
 
 .footer__link:hover {
-  text-decoration-thickness: 2px;
+  text-decoration: underline;
 }
 
-/* On its own page the link is plain text, so students see where they are. */
+/* The link for the page you are on is green and underlined, so students see
+   where they are. */
 .footer__link[aria-current="page"] {
-  color: inherit;
-  text-decoration: none;
+  color: var(--green-ink, var(--primary-color));
+  text-decoration: underline;
+}
+
+.footer__link[aria-current="page"]:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* ==========================================
