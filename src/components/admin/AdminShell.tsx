@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import Sidebar from '@/components/admin/Sidebar'
+import styles from '@/components/admin/AdminShell.module.css'
 
 // The login page lives under /admin but is seen signed out, so it gets the
 // whole screen instead of the sidebar and the padded panel.
@@ -10,13 +11,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   if (pathname === '/admin/login') return <>{children}</>
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc', color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div className={styles.shell}>
       <Sidebar />
-      <main style={{ flex: 1, padding: '48px 64px', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+      <main className={styles.main}>
         {/* The shift planner widens this; see admin/planner/page.tsx. */}
-        <div className="admin-content" style={{ maxWidth: '1200px', width: '100%', margin: '0 auto' }}>
-          {children}
-        </div>
+        <div className={`admin-content ${styles.content}`}>{children}</div>
       </main>
     </div>
   )

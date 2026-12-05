@@ -37,7 +37,9 @@ Fixed ([PR #28](https://github.com/khainguyen21/EVC_Project/pull/28), found by u
 
 Live ([PR #27](https://github.com/khainguyen21/EVC_Project/pull/27), November 26, 2026, Khai's idea, not William's): on phones the schedule's filter bar still tucks away when scrolling down, but scrolling up no longer brings it back. A small green arrow tab at the top does. Dragging the list with a finger closes the keyboard, so a search box left selected can't keep the bar pinned. Also fixed: after picking a subject, the bar never tucked away, because the dropdown kept focus and counted as typing.
 
-Built, not merged yet (`feature/admin-checklist`, Khai's idea, not William's): the admin sidebar in the order of the work, and the Dashboard as a checklist for the term (see [Admin cleanup](#admin-cleanup-idea)). Step 3 says to publish a new term only after the running term ends, so the old schedule stays up through finals.
+Merged ([PR #31](https://github.com/khainguyen21/EVC_Project/pull/31), Khai's idea, not William's): the admin sidebar in the order of the work, and the Dashboard as a checklist for the term (see [Admin cleanup](#admin-cleanup-idea)). Step 3 says to publish a new term only after the running term ends, so the old schedule stays up through finals.
+
+Built, not merged yet (`feature/admin-dashboard-restyle`, December 5, 2026, Khai's idea, not William's): the Dashboard and the admin sidebar now use the schedule's campus signs look. Same words, buttons and steps. See [Dashboard restyle](#dashboard-restyle-december-2026).
 
 > This repo is public. Keep private details out of it, such as the weekly hours William aims to give each tutor. Those belong in admin settings stored in the database.
 
@@ -381,3 +383,13 @@ Don't redesign every page. Change two things:
 ### When
 
 Best before the Spring form link goes out (around December), since the checklist helps most then. A throwaway prototype first is an option, so Khai can click around before deciding.
+
+### Dashboard restyle (December 2026)
+
+Khai's idea, December 5, 2026. William hasn't asked for it. Built on `feature/admin-dashboard-restyle`.
+
+- **The Dashboard is a green sign,** like the public schedule's: the term's name, how many steps are done, and "Your terms" with each term's status. The four steps below are drawn as a route. The next one to do says "You are here" and has the only solid button. Steps that must wait have a quiet link.
+- **A term starting within 30 days says "Starts in N days",** so the term that needs work first stands out. A term whose work is done doesn't get it.
+- **Printing can't be ticked off,** since the app can't know whether William printed. Once steps 1 to 3 are done, the sign says "Done. On the website now." and step 4 says "Ready" instead of "To do".
+- **The sidebar** uses the same font and numbered plates. It stays in place while scrolling. On phones it becomes a strip across the top instead of squeezing the page.
+- The other admin pages keep their own look for now.
