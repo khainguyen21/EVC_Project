@@ -3,9 +3,14 @@ import { FALL_2026_HOURS } from "./testFixtures";
 import {
   buildChecklist,
   buildingsWithHours,
+  daysBetween,
+  hereStep,
   needsNextTerm,
   pickChecklistTerm,
   shortDate,
+  startsSoonLabel,
+  stepLook,
+  termFinished,
   termStatus,
   termToWaitFor,
   termsForOverview,
@@ -488,6 +493,188 @@ describe("termStatus", () => {
         const first = steps.slice(0, 3).find((s) => s.state !== "done");
         expect(Number(match[1])).toBe(first?.number);
       }
+    }
+  });
+});
+
+describe("hereStep and stepLook (the Dashboard's step buttons)", () => {
+  const looks = (sample: ChecklistInput) => {
+    const steps = buildChecklist(sample);
+    const here = hereStep(steps);
+    return steps.map((s) => stepLook(s, here));
+  };
+
+  it("marks the first step still to do, and quiets steps that must wait", () => {
+    // A brand-new term: step 1 to do, the rest wait for it.
+    const fresh = input({
+      term: { availabilityCode: null, holidayCount: 0, buildingsWithHours: 0 },
+      replies: { pending: 0, approved: 0, declined: 0 },
+      plan: { withShifts: 0, approvedNoShifts: 0, needsReview: 0 },
+      publish: { lastPublishedAt: null, changedSince: false, onPublicSite: false, waitFor: null },
+    });
+    expect(hereStep(buildChecklist(fresh))).toBe(1);
+    expect(looks(fresh)).toEqual(["primary", "quiet", "quiet", "quiet"]);
+  });
+
+  it("has no 'You are here' while only waiting is left", () => {
+    const waiting = input({
+      term: { availabilityCode: null },
+      replies: { pending: 0, approved: 5, declined: 0 },
+      plan: { withShifts: 5, approvedNoShifts: 0, needsReview: 0 },
+      publish: { lastPublishedAt: null, changedSince: false, onPublicSite: false, waitFor: { name: "Fall 2026", endDate: "2026-12-18" } },
+    });
+    const steps = buildChecklist(waiting);
+    expect(steps[2].state).toBe("waiting");
+    expect(hereStep(steps)).toBeNull();
+    expect(looks(waiting)).not.toContain("primary");
+    expect(looks(waiting)[2]).toBe("quiet");
+  });
+
+  it("keeps a plain button on finished steps so they can be reopened", () => {
+    const steps = buildChecklist(input());
+    for (const step of steps.filter((s) => s.state === "done")) {
+      expect(stepLook(step, hereStep(steps))).toBe("normal");
+    }
+  });
+
+  it("returns null for an empty list", () => {
+    expect(hereStep([])).toBeNull();
+  });
+
+  it("fuzz: at most one solid button, always on the first step to do", () => {
+    let seed = 11;
+    const rand = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return seed % n;
+    };
+    for (let i = 0; i < 3000; i++) {
+      const published = rand(2) === 0;
+      const steps = buildChecklist(
+        input({
+          term: { availabilityCode: rand(2) ? "code" : null, holidayCount: rand(5), buildingsWithHours: rand(5) },
+          replies: { pending: rand(4), approved: rand(4), declined: rand(3) },
+          plan: { withShifts: rand(4), approvedNoShifts: rand(3), needsReview: rand(3) },
+          publish: {
+            lastPublishedAt: published ? "2027-01-20T23:00:00.000Z" : null,
+            changedSince: rand(2) === 0,
+            onPublicSite: published && rand(2) === 0,
+            waitFor: rand(3) === 0 ? { name: "Fall 2026", endDate: "2026-12-18" } : null,
+          },
+        }),
+      );
+      const here = hereStep(steps);
+      const all = steps.map((s) => stepLook(s, here));
+      const firstTodo = steps.find((s) => s.state === "todo");
+      expect(all.filter((l) => l === "primary").length).toBe(firstTodo ? 1 : 0);
+      if (firstTodo) expect(all[firstTodo.number - 1]).toBe("primary");
+      steps.forEach((s, j) => {
+        if (s.state === "waiting") expect(all[j]).toBe("quiet");
+        if (all[j] === "quiet") expect(s.state).toBe("waiting");
+      });
+    }
+  });
+});
+
+describe("termFinished (the Dashboard's 'Done' line and meter)", () => {
+  it("counts a published term as finished though printing can't be ticked off", () => {
+    const steps = buildChecklist(input());
+    expect(steps.map((s) => s.state)).toEqual(["done", "done", "done", "todo"]);
+    expect(termFinished(steps)).toBe(true);
+  });
+
+  it("is not finished while changes wait to be published", () => {
+    expect(termFinished(buildChecklist(input({ publish: { changedSince: true } })))).toBe(false);
+  });
+
+  it("is not finished for a brand-new term", () => {
+    const fresh = input({
+      term: { availabilityCode: null, holidayCount: 0, buildingsWithHours: 0 },
+      replies: { pending: 0, approved: 0, declined: 0 },
+      plan: { withShifts: 0, approvedNoShifts: 0, needsReview: 0 },
+      publish: { lastPublishedAt: null, changedSince: false, onPublicSite: false, waitFor: null },
+    });
+    expect(termFinished(buildChecklist(fresh))).toBe(false);
+  });
+
+  it("fuzz: says finished exactly when the term's status says Done", () => {
+    let seed = 23;
+    const rand = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return seed % n;
+    };
+    // Each value is its "finished" setting most of the time, so both answers
+    // come up often.
+    const or = <T,>(good: T, other: () => T): T => (rand(5) === 0 ? other() : good);
+    let finishedSeen = 0;
+    for (let i = 0; i < 3000; i++) {
+      const published = or(true, () => false);
+      const sample = input({
+        term: {
+          availabilityCode: or<string | null>("code", () => null),
+          holidayCount: or(3, () => rand(5)),
+          buildingsWithHours: or(4, () => rand(5)),
+        },
+        replies: { pending: or(0, () => rand(3)), approved: or(10, () => rand(4)), declined: rand(3) },
+        plan: {
+          withShifts: or(10, () => rand(4)),
+          approvedNoShifts: or(0, () => rand(3)),
+          needsReview: or(0, () => rand(3)),
+        },
+        publish: {
+          lastPublishedAt: published ? "2027-01-20T23:00:00.000Z" : null,
+          changedSince: or(false, () => true),
+          onPublicSite: published && or(true, () => false),
+          waitFor: or(null, () => ({ name: "Fall 2026", endDate: "2026-12-18" })),
+        },
+      });
+      const finished = termFinished(buildChecklist(sample));
+      if (finished) finishedSeen++;
+      expect(finished).toBe(termStatus(sample).kind === "done");
+    }
+    // The fuzz has to reach both answers to mean anything.
+    expect(finishedSeen).toBeGreaterThan(0);
+    expect(finishedSeen).toBeLessThan(3000);
+  });
+});
+
+describe("startsSoonLabel (the 'Starts in N days' plate)", () => {
+  it("counts days between calendar dates", () => {
+    expect(daysBetween("2026-12-05", "2026-12-11")).toBe(6);
+    expect(daysBetween("2026-12-11", "2026-12-05")).toBe(-6);
+    expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
+    // Spring-forward day is still one day.
+    expect(daysBetween("2027-03-13", "2027-03-14")).toBe(1);
+    expect(daysBetween("2028-02-28", "2028-03-01")).toBe(2);
+  });
+
+  it("names how soon a term starts, up to 30 days out", () => {
+    expect(startsSoonLabel("2026-12-05", "2026-12-11")).toBe("Starts in 6 days");
+    expect(startsSoonLabel("2026-12-10", "2026-12-11")).toBe("Starts tomorrow");
+    expect(startsSoonLabel("2026-12-05", "2027-01-04")).toBe("Starts in 30 days");
+  });
+
+  it("says nothing for a term that has started, starts today, or is far off", () => {
+    expect(startsSoonLabel("2026-12-11", "2026-12-11")).toBeNull();
+    expect(startsSoonLabel("2026-12-12", "2026-12-11")).toBeNull();
+    expect(startsSoonLabel("2026-12-05", "2027-01-05")).toBeNull();
+    expect(startsSoonLabel("2026-12-05", "2027-01-27")).toBeNull();
+  });
+
+  it("fuzz: a label only for 1 to 30 days ahead, with the right number", () => {
+    let seed = 5;
+    const rand = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return seed % n;
+    };
+    const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+    const base = Date.parse("2025-01-01T00:00:00Z");
+    for (let i = 0; i < 3000; i++) {
+      const today = base + rand(1500) * 86_400_000;
+      const offset = rand(80) - 20;
+      const label = startsSoonLabel(iso(today), iso(today + offset * 86_400_000));
+      if (offset < 1 || offset > 30) expect(label).toBeNull();
+      else if (offset === 1) expect(label).toBe("Starts tomorrow");
+      else expect(label).toBe(`Starts in ${offset} days`);
     }
   });
 });

@@ -6,6 +6,8 @@ import { useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check, Copy } from "lucide-react";
 import { useToast } from "@/components/admin/ToastProvider";
 import { rememberTerm } from "@/lib/rememberedTerm";
+import type { StepLook } from "@/utils/adminChecklist";
+import styles from "@/components/admin/AdminDashboard.module.css";
 
 /**
  * The Dashboard's few interactive bits. The checklist itself is drawn on the
@@ -23,22 +25,12 @@ export function ChecklistTermPicker({
   const router = useRouter();
   if (terms.length < 2) return null;
   return (
-    <label
-      style={{ display: "inline-flex", alignItems: "center", gap: "8px", color: "#475569", fontWeight: 600 }}
-    >
+    <label className={styles.picker}>
       Term
       <select
         value={selectedId}
         onChange={(e) => router.push(`/admin?term=${e.target.value}`)}
-        style={{
-          padding: "8px 12px",
-          borderRadius: "10px",
-          border: "1px solid #cbd5e1",
-          background: "white",
-          color: "#0f172a",
-          fontSize: "0.95rem",
-          fontWeight: 600,
-        }}
+        className={styles.pickerSelect}
       >
         {terms.map((t) => (
           <option key={t.id} value={t.id}>
@@ -58,34 +50,22 @@ export function StepLink({
   href,
   termId,
   label,
-  primary,
+  look,
 }: {
   href: string;
   termId: number;
   label: string;
-  primary: boolean;
+  /** primary = the step to do next, quiet = a step that has to wait. */
+  look: StepLook;
 }) {
   return (
     <Link
       href={href}
       onClick={() => rememberTerm(termId)}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "8px",
-        padding: "10px 18px",
-        borderRadius: "10px",
-        fontWeight: 600,
-        fontSize: "0.95rem",
-        textDecoration: "none",
-        whiteSpace: "nowrap",
-        background: primary ? "#10b981" : "white",
-        color: primary ? "white" : "#047857",
-        border: primary ? "1px solid #10b981" : "1px solid #a7f3d0",
-      }}
+      className={look === "primary" ? styles.buttonPrimary : look === "quiet" ? styles.buttonQuiet : styles.button}
     >
       {label}
-      <ArrowRight size={16} />
+      <ArrowRight size={16} aria-hidden="true" />
     </Link>
   );
 }
@@ -130,48 +110,14 @@ export function CopyFormLink({ code }: { code: string }) {
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: "10px",
-        marginTop: "14px",
-        padding: "12px 14px",
-        background: "#f0fdf4",
-        border: "1px solid #bbf7d0",
-        borderRadius: "12px",
-      }}
-    >
-      <code
-        style={{
-          flex: "1 1 260px",
-          minWidth: 0,
-          overflowWrap: "anywhere",
-          fontSize: "0.85rem",
-          color: "#065f46",
-          userSelect: "all",
-        }}
-      >
-        {link}
-      </code>
+    <div className={styles.formLink}>
+      <code className={styles.formLinkText}>{link}</code>
       <button
         type="button"
         onClick={copy}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "6px",
-          padding: "8px 14px",
-          borderRadius: "10px",
-          border: "1px solid #10b981",
-          background: copied ? "#ecfdf5" : "#10b981",
-          color: copied ? "#047857" : "white",
-          fontWeight: 600,
-          cursor: "pointer",
-        }}
+        className={copied ? styles.button : styles.buttonPrimary}
       >
-        {copied ? <Check size={16} /> : <Copy size={16} />}
+        {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
         {copied ? "Copied" : "Copy link"}
       </button>
     </div>

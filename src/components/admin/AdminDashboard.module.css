@@ -1,0 +1,774 @@
+/* ==========================================
+   Admin Dashboard ("Campus signs", admin edition)
+
+   The public schedule's green guide sign tells students where to go. Here
+   the same sign tells William which term he is working on, and the four
+   steps below it are drawn as a route: each step number is a small sign
+   plate, finished plates are filled, and the next step to do is marked
+   "You are here", like a campus map. Everything else stays quiet.
+
+   Colors and the sign's build are the public page's own
+   (SchedulePage.module.css). The admin has no dark mode, so neither does
+   this page.
+   ========================================== */
+
+.page {
+  --ink: #1b2620;
+  --muted: #55625b;
+  --rule: #dce3df;
+  --rule-strong: #b9c4be;
+  --wash: #f1f4f2;
+  --surface: #ffffff;
+  --guide: #00674b;
+  --green-ink: #00674b;
+  --now-bg: #e6f2ec;
+  --soon-bg: #fff3dc;
+  --soon-ink: #7a4b00;
+  --stop-bg: #fbeceb;
+  --stop-ink: #8f1f24;
+
+  color: var(--ink);
+  font-family:
+    var(--font-overpass), system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.page a:focus-visible,
+.page button:focus-visible,
+.page select:focus-visible {
+  outline: 3px solid var(--guide);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ==========================================
+   The sign
+   ========================================== */
+
+.sign {
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--guide);
+  color: #ffffff;
+}
+
+.signFrame {
+  padding: 18px 16px 18px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 13px;
+}
+
+@media (min-width: 640px) {
+  .signFrame {
+    padding: 22px 28px 22px;
+  }
+}
+
+.page .sign a:focus-visible,
+.page .sign button:focus-visible,
+.page .sign select:focus-visible {
+  outline-color: #ffffff;
+}
+
+.signTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo {
+  width: auto;
+  height: 48px;
+  filter: brightness(0) invert(1);
+}
+
+@media (min-width: 640px) {
+  .logo {
+    height: 60px;
+  }
+}
+
+/* Same build as the public sign's Dark/Light switch. */
+.signButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.signButton:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.title {
+  margin: 14px 0 0;
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  max-width: 36em;
+  margin: 10px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.lede strong {
+  font-weight: 800;
+}
+
+/* The progress meter: four short bars, one per step, like the dashes on a
+   route line. Filled = done. */
+.meter {
+  display: flex;
+  gap: 6px;
+  max-width: 220px;
+  margin-top: 12px;
+}
+
+.meterBar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.meterBarDone {
+  background: #ffffff;
+}
+
+.shownStatus {
+  margin: 14px 0 0;
+}
+
+/* A plain rule, like the divider between panels of one guide sign. */
+.signPanel {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px solid rgba(255, 255, 255, 0.92);
+}
+
+.signPanelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.signHeading {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.pickerSelect {
+  height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  background: var(--guide);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Your terms: listed like the destinations on a guide sign. */
+.terms {
+  display: grid;
+  gap: 2px;
+  margin: 8px -10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.termRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 10px;
+  border-radius: 10px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.termRow:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.termRowShown,
+.termRowShown:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.termText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.termName {
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.termDates {
+  font-size: 0.875rem;
+  opacity: 0.88;
+}
+
+.termWeb {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* A term close to starting: the one plate on the sign that asks for notice. */
+.termSoon {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 2px 7px 0;
+  border-radius: 5px;
+  background: var(--soon-bg);
+  color: var(--soon-ink);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.termSoon svg {
+  margin-top: -2px;
+}
+
+.shownStatus .termSoon {
+  margin: 0 0 0 8px;
+  vertical-align: middle;
+}
+
+.termRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 14px;
+}
+
+/* Term status on the sign: a white plate with colored lettering. */
+.termStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 2px;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.termStatus svg {
+  flex-shrink: 0;
+  margin-top: -2px;
+}
+
+.termStatus[data-kind="done"] {
+  color: var(--green-ink);
+}
+
+.termStatus[data-kind="attention"] {
+  color: var(--stop-ink);
+}
+
+.termStatus[data-kind="progress"] {
+  color: var(--soon-ink);
+}
+
+.termStatus[data-kind="waiting"],
+.termStatus[data-kind="notStarted"] {
+  color: var(--muted);
+}
+
+.termGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 7.5em;
+  justify-content: flex-end;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.termRow:hover .termGoText {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .termRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .termRight {
+    justify-content: flex-start;
+  }
+
+  .termGo {
+    min-width: 0;
+  }
+}
+
+/* ==========================================
+   Notices (a lapsed term, a failed load, no terms yet)
+   ========================================== */
+
+.alert,
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  line-height: 1.5;
+}
+
+@media (min-width: 640px) {
+  .alert,
+  .notice {
+    padding: 16px 22px;
+  }
+}
+
+.alert {
+  border: 2px solid var(--stop-ink);
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+  text-decoration: none;
+}
+
+.alert svg,
+.notice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.alertLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.notice {
+  border: 2px solid var(--rule-strong);
+  background: var(--surface);
+}
+
+.inlineLink {
+  color: var(--green-ink);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================
+   The route: the four steps
+   ========================================== */
+
+.routeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 32px;
+}
+
+.routeTitle {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.routeHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.route {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  --plate-size: 48px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--plate-size) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 18px;
+  padding: 14px 14px 22px 12px;
+  border-radius: 14px;
+}
+
+/* The line from one plate down to the next. Solid green once the step is
+   done, dashed while the road ahead is still open. */
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(14px + var(--plate-size) + 4px);
+  bottom: -10px;
+  left: calc(12px + var(--plate-size) / 2 - 1.5px);
+  border-left: 3px dashed var(--rule-strong);
+}
+
+.step[data-state="done"]:not(:last-child)::before {
+  border-left-style: solid;
+  border-left-color: var(--guide);
+}
+
+/* The step to do next. */
+.stepHere {
+  background: var(--now-bg);
+}
+
+/* The step number as a route plate: colored edge, white keyline, field. */
+.stepPlate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  border: 2.5px solid var(--guide);
+  border-radius: 9px;
+  background: var(--guide);
+  box-shadow: inset 0 0 0 2px #ffffff;
+  color: #ffffff;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stepPlate span {
+  /* Overpass sits low in its line box. */
+  padding-top: 3px;
+}
+
+.step[data-state="waiting"] .stepPlate {
+  border-color: var(--rule-strong);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.step[data-state="todo"]:not(.stepHere) .stepPlate {
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--green-ink);
+}
+
+.stepBody {
+  min-width: 0;
+}
+
+.here {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+  color: var(--green-ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.here svg {
+  margin-top: -2px;
+}
+
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.stepTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 1px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.stepTag svg {
+  margin-top: -2px;
+}
+
+.stepTag[data-kind="done"],
+.stepTag[data-kind="ready"] {
+  color: var(--green-ink);
+}
+
+.stepTag[data-kind="ready"] {
+  background: #ffffff;
+}
+
+.stepTag[data-kind="todo"] {
+  color: var(--soon-ink);
+  background: var(--soon-bg);
+}
+
+.stepTag[data-kind="waiting"] {
+  color: var(--muted);
+}
+
+.stepSummary {
+  margin: 4px 0 0;
+  font-size: 1rem;
+}
+
+.step[data-state="waiting"] .stepSummary,
+.step[data-state="waiting"] .stepTitle {
+  color: var(--muted);
+}
+
+.stepDetails {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.stepAction {
+  align-self: center;
+}
+
+@media (max-width: 720px) {
+  .step {
+    --plate-size: 40px;
+    grid-template-columns: var(--plate-size) minmax(0, 1fr);
+    gap: 4px 14px;
+    padding: 12px 10px 20px 8px;
+  }
+
+  .step:not(:last-child)::before {
+    top: calc(12px + var(--plate-size) + 4px);
+    left: calc(8px + var(--plate-size) / 2 - 1.5px);
+  }
+
+  .stepPlate {
+    font-size: 1.125rem;
+  }
+
+  .stepAction {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 10px;
+  }
+}
+
+/* Buttons that open a step's page. The step to do next gets the solid one. */
+.button,
+.buttonPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 2px solid var(--guide);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button {
+  background: var(--surface);
+  color: var(--green-ink);
+}
+
+.button:hover {
+  background: var(--now-bg);
+}
+
+.buttonPrimary {
+  background: var(--guide);
+  color: #ffffff;
+}
+
+.buttonPrimary:hover {
+  background: #00553e;
+}
+
+/* A step that has to wait can still be opened, but it doesn't call out. */
+.buttonQuiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.buttonQuiet:hover {
+  color: var(--green-ink);
+}
+
+.button svg,
+.buttonPrimary svg,
+.buttonQuiet svg {
+  flex-shrink: 0;
+  margin-top: -2px;
+}
+
+/* The form link under step 1. */
+.formLink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.formLinkText {
+  flex: 1 1 260px;
+  min-width: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.nextTerm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 14px 16px;
+  border: 2px dashed var(--rule-strong);
+  border-radius: 12px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.nextTerm svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--green-ink);
+}
+
+/* ==========================================
+   Anytime: Manage Staff
+   ========================================== */
+
+.anytime {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 2px solid var(--rule);
+}
+
+.anytimeText {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.anytimeTitle {
+  margin: 0 0 2px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.anytimeLede {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stepHere .stepPlate {
+    animation: arrive 0.6s ease-out 0.15s both;
+  }
+}
+
+/* One moment on load: the "You are here" plate settles in. */
+@keyframes arrive {
+  from {
+    transform: scale(0.82);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

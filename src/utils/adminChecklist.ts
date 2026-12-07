@@ -91,6 +91,56 @@ export interface ChecklistStep {
   details: string[];
 }
 
+/** How a step's button is drawn on the Dashboard. */
+export type StepLook = "primary" | "normal" | "quiet";
+
+/**
+ * The step marked "You are here": the first one still to do, or null when
+ * nothing is to do (every step done, or only waiting left).
+ */
+export function hereStep(steps: ChecklistStep[]): ChecklistStep["number"] | null {
+  return steps.find((s) => s.state === "todo")?.number ?? null;
+}
+
+/**
+ * "You are here" gets the solid button so the eye lands there; a step that
+ * has to wait gets a quiet link, so it can still be opened without calling
+ * out; every other step gets a plain button.
+ */
+export function stepLook(step: ChecklistStep, here: ChecklistStep["number"] | null): StepLook {
+  if (step.number === here) return "primary";
+  return step.state === "waiting" ? "quiet" : "normal";
+}
+
+/**
+ * Whether the term's work is finished: steps 1 to 3 done. Printing can't be
+ * tracked, so step 4 never turns "done"; counting it would leave every
+ * published term at "3 of 4" forever, while its status says "Done".
+ * Matches termStatus's "Done. On the website now".
+ */
+export function termFinished(steps: ChecklistStep[]): boolean {
+  return steps.filter((s) => s.number !== 4).every((s) => s.state === "done");
+}
+
+/** Days from one "YYYY-MM-DD" date to another (negative if it's earlier). */
+export function daysBetween(fromIso: string, toIso: string): number {
+  return Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86_400_000);
+}
+
+/** A term this close to starting gets "Starts in N days" on the Dashboard. */
+export const STARTS_SOON_DAYS = 30;
+
+/**
+ * "Starts tomorrow" / "Starts in 6 days" for a term that hasn't started yet
+ * and starts within STARTS_SOON_DAYS, so the term that needs work first
+ * stands out. Null otherwise.
+ */
+export function startsSoonLabel(today: string, startDate: string): string | null {
+  const days = daysBetween(today, startDate);
+  if (days < 1 || days > STARTS_SOON_DAYS) return null;
+  return days === 1 ? "Starts tomorrow" : `Starts in ${days} days`;
+}
+
 export interface ChecklistInput {
   term: ChecklistTerm & { holidayCount: number; buildingsWithHours: number };
   replies: { pending: number; approved: number; declined: number };
