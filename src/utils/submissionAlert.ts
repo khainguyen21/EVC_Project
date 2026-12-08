@@ -26,7 +26,7 @@ export type SubmissionAlert = {
 };
 
 /** Tutor-typed text on one line: no line breaks or control characters. */
-function oneLine(text: string): string {
+export function oneLine(text: string): string {
   return text
     .replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ")
     .replace(/\s+/g, " ")

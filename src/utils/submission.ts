@@ -127,6 +127,17 @@ export function resolveAvailability(
     );
 }
 
+/**
+ * One line per day, in week order: "Monday 9:00 am–1:00 pm". The thank-you
+ * screen and the tutor's email receipt both use it, so they always agree.
+ */
+export function availabilityLines(rows: AvailabilityRow[], hours: BuildingHours): string[] {
+  return resolveAvailability(rows, hours).map(
+    (r) =>
+      `${r.day} ${formatHour(r.start)}–${formatHour(r.end)}${r.allDay ? " (all day)" : ""}`,
+  );
+}
+
 /** "Open Computer Lab" is a subject tutors list, but it has no course code. */
 export const OPEN_LAB_PATTERN = /open\s+(computer\s+)?lab/i;
 
