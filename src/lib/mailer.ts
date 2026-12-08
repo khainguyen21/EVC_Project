@@ -20,6 +20,8 @@ export type MailTransport = {
     replyTo: string;
     subject: string;
     text: string;
+    /** A designed version; email apps that can't show it use `text`. */
+    html?: string;
   }): Promise<unknown>;
 };
 
@@ -53,7 +55,13 @@ type SendResult = "sent" | "printed" | "skipped" | "failed";
  */
 async function send(
   label: string,
-  build: (alertTo: string) => { to: string; replyTo: string; subject: string; text: string },
+  build: (alertTo: string) => {
+    to: string;
+    replyTo: string;
+    subject: string;
+    text: string;
+    html?: string;
+  },
   env: MailEnv,
   transport?: MailTransport,
 ): Promise<SendResult> {
