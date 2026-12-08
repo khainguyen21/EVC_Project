@@ -86,6 +86,8 @@ describe("sendSubmissionAlert", () => {
       subject: "New availability: Sam Tutor (Spring 2027)",
       text: expect.stringContaining("Sam Tutor sent their availability"),
     });
+    // William's alert stays plain text.
+    expect((sendMail.mock.calls as unknown[][])[0]?.[0]).not.toHaveProperty("html");
   });
 
   it("only prints the email outside production, so test runs never reach William", async () => {
@@ -131,6 +133,7 @@ describe("sendSubmissionReceipt", () => {
       replyTo: "boss@example.edu",
       subject: "We got your Spring 2027 tutoring availability",
       text: expect.stringContaining("Hi Sam,"),
+      html: expect.stringContaining("Change my availability"),
     });
   });
 

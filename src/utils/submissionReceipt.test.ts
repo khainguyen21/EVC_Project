@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FALL_2026_HOURS } from "./testFixtures";
 import {
   SITE_URL,
+  escapeHtml,
   formUrl,
   submissionReceiptMessage,
   type SubmissionReceipt,
@@ -125,5 +126,122 @@ describe("formUrl", () => {
       ).join("");
       expect(new URL(formUrl(code)).searchParams.get("code")).toBe(code);
     }
+  });
+});
+
+describe("submissionReceiptMessage html", () => {
+  /** Rough text of the HTML: tags dropped, entities turned back into characters. */
+  function visibleText(html: string): string {
+    return html
+      .replace(/<title>[\s\S]*?<\/title>/, "")
+      .replace(/<br>/g, "\n")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ");
+  }
+
+  it("says the same things as the plain text", () => {
+    const { html } = submissionReceiptMessage(receipt);
+    const shown = visibleText(html);
+    for (const words of [
+      "EVC Tutoring",
+      "Hi Maria,",
+      "Thanks for sending your Winter 2027 tutoring availability. William has it now.",
+      "What you sent",
+      "Subjects MATH 71, CHEM 1A",
+      "Availability Monday 10:00 am–2:00 pm Wednesday 9:00 am–5:00 pm",
+      "Units 12",
+      "II 90 training Done",
+      "Need to change something? Open the form again and resubmit with the same student ID. Your new answers will replace these.",
+      "Change my availability",
+      "Questions? Reply to this email and it will go to William.",
+      "Sent automatically by the EVC tutoring schedule site",
+    ]) {
+      expect(shown).toContain(words);
+    }
+  });
+
+  it("keeps each time and its am/pm together so phones don't split them", () => {
+    const { html } = submissionReceiptMessage(receipt);
+    expect(html).toContain("Monday 10:00&nbsp;am–2:00&nbsp;pm");
+    expect(html).not.toMatch(/\d (am|pm)\b/);
+  });
+
+  it("uses the update wording for a resubmission", () => {
+    const shown = visibleText(submissionReceiptMessage({ ...receipt, resubmitted: true }).html);
+    expect(shown).toContain("This replaces what you sent before.");
+    expect(shown).not.toContain("Thanks for sending");
+  });
+
+  it("points the button and the backup link at the form", () => {
+    const { html } = submissionReceiptMessage(receipt);
+    const links = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+    expect(links).toEqual([
+      "https://evctutoring.com/availability?code=abc123",
+      "https://evctutoring.com/availability?code=abc123",
+    ]);
+  });
+
+  it("has no images, scripts or outside stylesheets, which junk filters and Outlook dislike", () => {
+    const { html } = submissionReceiptMessage(receipt);
+    expect(html).not.toMatch(/<img|<script|<link|<style|<iframe|<form/i);
+  });
+
+  it("asks email apps not to recolor it in dark mode", () => {
+    expect(submissionReceiptMessage(receipt).html).toContain('<meta name="color-scheme" content="light">');
+  });
+
+  it("shows tutor-typed markup as plain text instead of running it", () => {
+    const { html } = submissionReceiptMessage({
+      ...receipt,
+      name: '<a href="https://evil.example">Maria</a>',
+      subjects: "<script>alert(1)</script>, <img src=x onerror=alert(1)>",
+      termName: 'Winter "2027" & <b>more</b>',
+    });
+    expect(html).not.toContain("evil.example\"");
+    expect(html).not.toContain("<script");
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("<b>more");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain("Winter &quot;2027&quot; &amp; &lt;b&gt;more&lt;/b&gt;");
+  });
+
+  it("fuzz: no input can add a tag, an attribute or a link", () => {
+    const base = submissionReceiptMessage({ ...receipt, name: "x", subjects: "x", termName: "x", code: "x" }).html;
+    const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
+    const alphabet = `<>"'&=/ abcXYZ019\n\t;:#`;
+    const random = () =>
+      Array.from({ length: 1 + Math.floor(Math.random() * 30) }, () =>
+        alphabet[Math.floor(Math.random() * alphabet.length)],
+      ).join("");
+
+    for (let i = 0; i < 1000; i++) {
+      const input = { name: random(), subjects: random(), termName: random(), code: random() };
+      const { html } = submissionReceiptMessage({ ...receipt, ...input });
+      // Same number of tags and quote marks as the template itself: nothing typed got out.
+      expect(count(html, /</g)).toBe(count(base, /</g));
+      expect(count(html, />/g)).toBe(count(base, />/g));
+      expect(count(html, /"/g)).toBe(count(base, /"/g));
+      expect(count(html, /'/g)).toBe(count(base, /'/g));
+      // Every typed value is still there, just escaped.
+      expect(html).toContain(escapeHtml(input.subjects.replace(/\s+/g, " ").trim()));
+    }
+  });
+});
+
+describe("escapeHtml", () => {
+  it("escapes the five characters that matter in HTML", () => {
+    expect(escapeHtml(`<a href="x" title='y'>&</a>`)).toBe(
+      "&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;&lt;/a&gt;",
+    );
+  });
+
+  it("escapes & first, so it never double-escapes", () => {
+    expect(escapeHtml("&lt;")).toBe("&amp;lt;");
   });
 });
