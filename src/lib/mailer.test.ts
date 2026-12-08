@@ -2,8 +2,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { mailSettings, sendSubmissionAlert, type MailTransport } from "./mailer";
+import {
+  mailSettings,
+  sendSubmissionAlert,
+  sendSubmissionReceipt,
+  type MailTransport,
+} from "./mailer";
 import type { SubmissionAlert } from "@/utils/submissionAlert";
+import type { SubmissionReceipt } from "@/utils/submissionReceipt";
+import { FALL_2026_HOURS } from "@/utils/testFixtures";
 
 const alert: SubmissionAlert = {
   name: "Sam Tutor",
@@ -14,6 +21,18 @@ const alert: SubmissionAlert = {
   subjects: "MATH 63",
   units: 12,
   flags: [],
+};
+
+const receipt: SubmissionReceipt = {
+  name: "Sam Tutor",
+  termName: "Spring 2027",
+  code: "abc123",
+  resubmitted: false,
+  subjects: "MATH 63",
+  availability: [{ day: "Monday", allDay: false, start: "10:00", end: "14:00" }],
+  hours: FALL_2026_HOURS,
+  units: 12,
+  trainingDone: true,
 };
 
 const env = {
@@ -95,5 +114,73 @@ describe("sendSubmissionAlert", () => {
     const logged = JSON.stringify(error.mock.calls);
     expect(logged).toContain("535-5.7.8");
     expect(logged).not.toContain("abcd");
+  });
+});
+
+describe("sendSubmissionReceipt", () => {
+  it("sends from the site's Gmail to the tutor, with replies going to William", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const { transport, sendMail } = fakeTransport();
+    await expect(sendSubmissionReceipt(receipt, "sam@example.com", env, transport)).resolves.toBe(
+      "sent",
+    );
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(sendMail).toHaveBeenCalledWith({
+      from: { name: "EVC Tutoring", address: "site@example.com" },
+      to: "sam@example.com",
+      replyTo: "boss@example.edu",
+      subject: "We got your Spring 2027 tutoring availability",
+      text: expect.stringContaining("Hi Sam,"),
+    });
+  });
+
+  it("only prints the receipt outside production, so test runs never reach a tutor", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const { transport, sendMail } = fakeTransport();
+    const result = await sendSubmissionReceipt(
+      receipt,
+      "sam@example.com",
+      { NODE_ENV: "development" },
+      transport,
+    );
+    expect(result).toBe("printed");
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(String(info.mock.calls[0]?.[0])).toMatch(/^\[tutor receipt\] Not sent/);
+    expect(String(info.mock.calls[0]?.[0])).toContain("We got your Spring 2027");
+  });
+
+  it("skips when William's address is missing, since replies would have nowhere to go", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { transport, sendMail } = fakeTransport();
+    const result = await sendSubmissionReceipt(
+      receipt,
+      "sam@example.com",
+      { ...env, ALERT_EMAIL: undefined },
+      transport,
+    );
+    expect(result).toBe("skipped");
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/^\[tutor receipt\]/);
+  });
+
+  it("never throws when Gmail refuses, and never logs the password", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { transport } = fakeTransport(new Error("550 No such user"));
+    await expect(
+      sendSubmissionReceipt(receipt, "typo@example.com", env, transport),
+    ).resolves.toBe("failed");
+    const logged = JSON.stringify(error.mock.calls);
+    expect(logged).toContain("[tutor receipt] Gmail refused it:");
+    expect(logged).toContain("550 No such user");
+    expect(logged).not.toContain("abcd");
+  });
+
+  it("logs the subject but never the tutor's address when it sends", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const { transport } = fakeTransport();
+    await sendSubmissionReceipt(receipt, "sam@example.com", env, transport);
+    const logged = JSON.stringify(info.mock.calls);
+    expect(logged).toContain("[tutor receipt] Sent: We got your Spring 2027");
+    expect(logged).not.toContain("sam@example.com");
   });
 });

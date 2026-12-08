@@ -5,11 +5,8 @@ import { CheckCircle2 } from "lucide-react";
 import AvailabilityForm from "./AvailabilityForm";
 import sign from "@/components/SchedulePage.module.css";
 import styles from "@/components/PublicPage.module.css";
-import { formatHour, type BuildingHours } from "@/utils/centerHours";
-import {
-  resolveAvailability,
-  type SubmissionInput,
-} from "@/utils/submission";
+import type { BuildingHours } from "@/utils/centerHours";
+import { availabilityLines, type SubmissionInput } from "@/utils/submission";
 
 interface Props {
   code: string;
@@ -80,10 +77,8 @@ export default function PublicAvailabilityForm({ code, termName, hours }: Props)
             <dt>Availability</dt>
             <dd>
               {/* One day per line reads faster than one long run. */}
-              {resolveAvailability(input.availability, hours).map((r, i) => (
-                <div key={i}>
-                  {`${r.day} ${formatHour(r.start)}–${formatHour(r.end)}${r.allDay ? " (all day)" : ""}`}
-                </div>
+              {availabilityLines(input.availability, hours).map((line, i) => (
+                <div key={i}>{line}</div>
               ))}
             </dd>
             <dt>Units</dt>

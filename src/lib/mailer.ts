@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { submissionAlertMessage, type SubmissionAlert } from "@/utils/submissionAlert";
+import { submissionReceiptMessage, type SubmissionReceipt } from "@/utils/submissionReceipt";
 
 /**
  * Email goes out through the site's own Gmail account with an app password
@@ -43,46 +44,78 @@ function gmail(user: string, pass: string): MailTransport {
   });
 }
 
-/**
- * Tells William a tutor sent or updated their availability. Never throws:
- * the submission is already saved, and a failed email must not undo that.
- */
-export async function sendSubmissionAlert(
-  alert: SubmissionAlert,
-  env: MailEnv = process.env,
-  transport?: MailTransport,
-): Promise<"sent" | "printed" | "skipped" | "failed"> {
-  const { subject, text } = submissionAlertMessage(alert);
+type SendResult = "sent" | "printed" | "skipped" | "failed";
 
+/**
+ * Sends one email from the site's Gmail. Never throws: the submission is
+ * already saved, and a failed email must not undo that. `label` starts every
+ * log line, so Vercel's logs say which email it was.
+ */
+async function send(
+  label: string,
+  build: (alertTo: string) => { to: string; replyTo: string; subject: string; text: string },
+  env: MailEnv,
+  transport?: MailTransport,
+): Promise<SendResult> {
   if (env.NODE_ENV !== "production") {
-    console.info(`[submission alert] Not sent outside the live site. It would say:\n${subject}\n\n${text}`);
+    // Outside the live site there may be no settings, so a stand-in address.
+    const { subject, text } = build(env.ALERT_EMAIL?.trim() || "William");
+    console.info(`[${label}] Not sent outside the live site. It would say:\n${subject}\n\n${text}`);
     return "printed";
   }
 
   const settings = mailSettings(env);
   if (!settings) {
-    console.warn(
-      "[submission alert] Not sent: GMAIL_USER, GMAIL_APP_PASSWORD or ALERT_EMAIL is not set.",
-    );
+    console.warn(`[${label}] Not sent: GMAIL_USER, GMAIL_APP_PASSWORD or ALERT_EMAIL is not set.`);
     return "skipped";
   }
 
+  const message = build(settings.alertTo);
   try {
     await (transport ?? gmail(settings.user, settings.pass)).sendMail({
       from: { name: "EVC Tutoring", address: settings.user },
-      to: settings.alertTo,
-      replyTo: alert.email,
-      subject,
-      text,
+      ...message,
     });
-    console.info(`[submission alert] Sent: ${subject}`);
+    console.info(`[${label}] Sent: ${message.subject}`);
     return "sent";
   } catch (error) {
     // Only the message: the error object can carry SMTP details we don't want in logs.
     console.error(
-      "[submission alert] Gmail refused it:",
+      `[${label}] Gmail refused it:`,
       error instanceof Error ? error.message : String(error),
     );
     return "failed";
   }
+}
+
+/** Tells William a tutor sent or updated their availability. Replies go to the tutor. */
+export function sendSubmissionAlert(
+  alert: SubmissionAlert,
+  env: MailEnv = process.env,
+  transport?: MailTransport,
+): Promise<SendResult> {
+  return send(
+    "submission alert",
+    (alertTo) => ({ to: alertTo, replyTo: alert.email, ...submissionAlertMessage(alert) }),
+    env,
+    transport,
+  );
+}
+
+/**
+ * Gives the tutor a copy of what they sent. Replies go to William (the alert
+ * address), since nobody reads the site's own inbox.
+ */
+export function sendSubmissionReceipt(
+  receipt: SubmissionReceipt,
+  tutorEmail: string,
+  env: MailEnv = process.env,
+  transport?: MailTransport,
+): Promise<SendResult> {
+  return send(
+    "tutor receipt",
+    (alertTo) => ({ to: tutorEmail, replyTo: alertTo, ...submissionReceiptMessage(receipt) }),
+    env,
+    transport,
+  );
 }

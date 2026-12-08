@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { prisma } from "@/lib/client";
-import { sendSubmissionAlert } from "@/lib/mailer";
+import { sendSubmissionAlert, sendSubmissionReceipt } from "@/lib/mailer";
 import { allowSubmissionAttempt } from "@/lib/rateLimit";
 import { toBuildingHours } from "@/utils/centerHours";
 import {
@@ -76,10 +76,10 @@ export async function POST(request: Request) {
       update: toResubmissionData(input, hours, new Date(), hadShifts),
     });
 
-    // Emails William once the tutor already has their answer, so Gmail being
-    // slow or down never delays or fails the submission.
-    after(() =>
-      sendSubmissionAlert({
+    // Emails William, then the tutor, once the tutor already has their answer,
+    // so Gmail being slow or down never delays or fails the submission.
+    after(async () => {
+      await sendSubmissionAlert({
         name: input.name,
         email: input.email,
         termName: term.name,
@@ -88,8 +88,22 @@ export async function POST(request: Request) {
         subjects: input.subjects,
         units: input.units,
         flags: submissionFlags({ units: input.units, subjectsRaw: input.subjects }),
-      }),
-    );
+      });
+      await sendSubmissionReceipt(
+        {
+          name: input.name,
+          termName: term.name,
+          code,
+          resubmitted: existing !== null,
+          subjects: input.subjects,
+          availability: input.availability,
+          hours,
+          units: input.units,
+          trainingDone: input.trainingDone,
+        },
+        input.email,
+      );
+    });
 
     return NextResponse.json({ ok: true, resubmitted: existing !== null });
   } catch (error) {
