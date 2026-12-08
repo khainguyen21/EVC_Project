@@ -138,6 +138,15 @@ export function availabilityLines(rows: AvailabilityRow[], hours: BuildingHours)
   );
 }
 
+/**
+ * EVC student email (@stu.evc.edu) runs on Microsoft 365, which held every
+ * test receipt the site sent there (December 2026). The form suggests a
+ * personal address instead; it never refuses a school one.
+ */
+export function isSchoolEmail(email: string): boolean {
+  return /@stu\.evc\.edu\s*$/i.test(email.trim());
+}
+
 /** "Open Computer Lab" is a subject tutors list, but it has no course code. */
 export const OPEN_LAB_PATTERN = /open\s+(computer\s+)?lab/i;
 

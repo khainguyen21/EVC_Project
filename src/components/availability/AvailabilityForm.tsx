@@ -15,6 +15,7 @@ import {
 } from "@/utils/centerHours";
 import {
   findUnrecognizedSubjects,
+  isSchoolEmail,
   submissionSchema,
   type SubmissionInput,
 } from "@/utils/submission";
@@ -256,6 +257,12 @@ export default function AvailabilityForm({
 
         <label className="avail-form__field">
           <span className="avail-form__label">Email</span>
+          {publicForm && (
+            <span className="avail-form__hint">
+              We email you a copy of your answers. A personal email like Gmail
+              works best.
+            </span>
+          )}
           <input
             className="avail-form__input"
             type="email"
@@ -266,7 +273,13 @@ export default function AvailabilityForm({
             }}
             autoComplete="email"
           />
-          {fieldError("email")}
+          {fieldError("email") ??
+            (publicForm && isSchoolEmail(email) && (
+              <span className="avail-form__warning" role="status">
+                School email often blocks our confirmation, so you may not get
+                the copy. A personal email works better.
+              </span>
+            ))}
         </label>
 
         <label className="avail-form__field">
