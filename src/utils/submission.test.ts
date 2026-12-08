@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findUnrecognizedSubjects,
+  isSchoolEmail,
   resolveAvailability,
   submissionFlags,
   submissionSchema,
@@ -292,4 +293,22 @@ describe("toSubmissionData / toResubmissionData", () => {
     expect(toResubmissionData(input, FALL_2026_HOURS, now, true).availabilityChanged).toBe(true);
     expect(toResubmissionData(input, FALL_2026_HOURS, now, false).availabilityChanged).toBe(false);
   });
+});
+
+describe("isSchoolEmail", () => {
+  it.each(["hong8957@stu.evc.edu", "A.B@STU.EVC.EDU", "  x@stu.evc.edu  "])(
+    "flags EVC student email: %s",
+    (email) => expect(isSchoolEmail(email)).toBe(true),
+  );
+
+  it.each([
+    "someone@gmail.com",
+    "william@evc.edu",
+    "x@stu.evc.edu.example.com",
+    "x@notstu.evc.edu",
+    "stu.evc.edu@gmail.com",
+    "x@stu.sjcc.edu",
+    "",
+    "@",
+  ])("leaves other addresses alone: %s", (email) => expect(isSchoolEmail(email)).toBe(false));
 });
