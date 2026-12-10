@@ -358,17 +358,16 @@ export default function AvailabilityForm({
         )}
         {unrecognized.length > 0 && (
           <span className="avail-form__warning">
-            Please double-check{" "}
-            {unrecognized.map((u) => `"${u}"`).join(", ")}: it doesn&apos;t
-            look like a course code we know. You can still submit, and William
-            will check it.
+            {`We didn't recognize ${unrecognized
+              .map((u) => `"${u}"`)
+              .join(", ")}. Please write a course code, like Math 71, not a subject name. If you're not sure, you can still submit and add a short note in Notes at the bottom.`}
           </span>
         )}
         {notInCatalog.length > 0 && (
           <span className="avail-form__warning">
-            {`Please check the course number: we couldn't find ${notInCatalog
+            {`We couldn't find ${notInCatalog
               .map((c) => `"${c}"`)
-              .join(", ")} in EVC's catalog. If it's an older course number, you can leave it.`}
+              .join(", ")} in EVC's catalog. If it's correct, you can still submit, and William will check it. Feel free to add the course name in Notes at the bottom.`}
           </span>
         )}
         {fieldError("subjects")}
