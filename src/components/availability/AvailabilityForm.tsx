@@ -259,8 +259,9 @@ export default function AvailabilityForm({
           <span className="avail-form__label">Email</span>
           {publicForm && (
             <span className="avail-form__hint">
-              We email you a copy of your answers. A personal email you check
-              often, like Gmail, works best.
+              {"We'll email you a copy of your answers. Use a personal email " +
+                "you check often, like Gmail or Yahoo, not your school " +
+                "email. Check your spam folder too."}
             </span>
           )}
           <input
@@ -276,8 +277,8 @@ export default function AvailabilityForm({
           {fieldError("email") ??
             (publicForm && isSchoolEmail(email) && (
               <span className="avail-form__warning" role="status">
-                School email often blocks our confirmation, so you may not get
-                the copy. A personal email works better.
+                School email often blocks our emails, so you may not get your
+                copy. Please use a personal email like Gmail or Yahoo.
               </span>
             ))}
         </label>
