@@ -259,8 +259,8 @@ export default function AvailabilityForm({
           <span className="avail-form__label">Email</span>
           {publicForm && (
             <span className="avail-form__hint">
-              We email you a copy of your answers. A personal email like Gmail
-              works best.
+              We email you a copy of your answers. A personal email you check
+              often, like Gmail, works best.
             </span>
           )}
           <input
