@@ -379,9 +379,26 @@ From William's original workflow: when a student asks for a rare subject, such a
   - **Statistics gets its own section** on the public schedule (Khai, October 10, 2026). The live site had Stats under Mathematics. Now Publish puts STAT courses under "Statistics", so a tutor who does both shows in both sections. Professors and staff keep whatever William set on Manage Staff; to move one, he adds a subject line there with the Field "Statistics". The planner is unchanged: Stats still counts for MS-112's must-have.
   - **Manage Staff's Field box** lists the sections on the public schedule now first, then every other section Publish can use, so a new section gets the same name Publish would give it. William can still type any name.
   - **Fixed along the way:** a slash standing alone ("Chem 1A / 1B") crashed the public search and the form; it now reads as "and". The reader no longer takes "Calc2", "72and" or "71/Calc" for course numbers, and asks William to check them instead. A number after a word it can't read no longer goes to the department before it: "English 1A, Mth 20" used to read the 20 as ENGL 20.
-  - **Upkeep:** EVC adds courses every year. A new course gets the softer warning until the list is updated, by pasting the new catalog list the same way.
+  - **Upkeep:** EVC adds courses every year. A new course gets the softer warning until the list is updated, by pasting the new catalog list the same way. Steps: [How to update the catalog](#how-to-update-the-catalog-once-a-year).
+  - **Updated December 10, 2026** to the 2026-2027 catalog (Khai's list, kept with course names in [docs/evc-catalog-2026-2027.md](evc-catalog-2026-2027.md)). New: Art History (ARTH C1100, C1200), ECON C2001 and C2002 (they replace ECON 10A and 10B), ENGL C1002, HIST C1001 and C1002, COMSC 10 and 50, and more. Gone: Service Learning, MATH 14 and 52, HIST 17A and 17B, ENGL 1B, PHYS 4A and others, so a tutor who writes one of those now gets the softer warning.
   - "Criminology" still shows "subjects need review", since EVC has no Criminology course (see Waiting on William).
 - Send the "your shifts are posted" email (see feature 2).
+
+---
+
+## How to update the catalog (once a year)
+
+EVC publishes a new catalog every year, usually for the fall term. The course reader only knows the courses in `src/utils/departments.ts`, so a new course gets the softer "check the course number" warning until that list is updated. Nothing breaks if it waits: the tutor still counts on the planner and is still published. There is no database change, so no migration.
+
+1. **Get the list.** Copy every course from the catalog's Course Descriptions pages into a new file, `docs/evc-catalog-YYYY-YYYY.md`, in the same format as [the 2026-2027 file](evc-catalog-2026-2027.md): a heading per field, like `## Accounting (ACCTG)`, then one line per course, like `- ACCTG-001A (Principles of Financial Accounting)`. Note the total the catalog gives (613 courses in 63 fields in 2026-2027).
+2. **Compare.** On a new `feature/catalog-update-YYYY` branch, run:
+   `npx ts-node --project prisma/tsconfig.json scripts/compare-catalog.ts docs/evc-catalog-YYYY-YYYY.md`
+   It only reads. It prints the course count (check it against the catalog's total), courses listed twice, new and gone departments, the courses to add and remove per department, and any planner problem.
+3. **Update `src/utils/departments.ts`** as the report says. A new department gets a block with its code, its catalog name and its courses. II stays out (it is the tutoring course itself).
+4. **Fix the planner if the report says so** (`src/utils/planner.ts`). `CALC` and `STATS` are the courses MS-112 must always have: if Math renumbers Calculus, put the new numbers there, or the planner never sees a Calculus tutor. A new department goes to LE-237 unless it is added to `DEPARTMENT_BUILDINGS`: ask William which room.
+5. **Run the script again** until it says "Nothing to change". Then update the course count in `src/utils/departments.test.ts` (every course in the list, minus II's).
+6. **Test:** `npm test`, then type a few new and removed courses in the form on the local app and check the warning.
+7. **Note it** under "Every EVC department" above, and open a pull request.
 
 ---
 

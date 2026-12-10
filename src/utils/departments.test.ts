@@ -39,9 +39,10 @@ describe("DEPARTMENTS", () => {
   });
 
   it("holds every course in Khai's catalog list but II's two", () => {
-    // 617 courses in the October 2026 list. Change this when the list is updated.
+    // 613 courses in the December 2026 list (2026-2027 catalog), II's two
+    // left out. Change this when the list is updated.
     const total = DEPARTMENTS.reduce((sum, d) => sum + d.courses.split(/\s+/).length, 0);
-    expect(total).toBe(615);
+    expect(total).toBe(611);
     expect(DEPARTMENTS).toHaveLength(62);
   });
 
