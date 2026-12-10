@@ -337,7 +337,7 @@ export default function AvailabilityForm({
       <label className="avail-form__field">
         <span className="avail-form__label">Subjects you can tutor</span>
         <span className="avail-form__hint">
-          {`List each course code, separated by commas, e.g. Math 71, COMSC 75, Chem 1A. Write just "Math" only if you can tutor every Math course.`}
+          {`List each course code, separated by commas, e.g. Math 71, 72, Chem 1A. Write just "Math" only if you can tutor every Math course.`}
         </span>
         <input
           className="avail-form__input"
