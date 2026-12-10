@@ -18,7 +18,7 @@ Each section lists what is **decided**, what is **waiting on William**, and anyt
 | | Status |
 |---|---|
 | 1. Shift planner | Live ([PR #4](https://github.com/khainguyen21/EVC_Project/pull/4)) |
-| 2. Confirmation email | William's alert is live ([PR #16](https://github.com/khainguyen21/EVC_Project/pull/16)). The tutor receipt is waiting on William. |
+| 2. Confirmation email | William's alert ([PR #16](https://github.com/khainguyen21/EVC_Project/pull/16)) and the tutor receipt ([PR #36](https://github.com/khainguyen21/EVC_Project/pull/36), [#38](https://github.com/khainguyen21/EVC_Project/pull/38)) are live. School Outlook quarantines them; see [Questions for William](#questions-for-william-december-2026). |
 | 3. Print / Save as PDF | Live ([PR #15](https://github.com/khainguyen21/EVC_Project/pull/15)) |
 | 4. Publish | Live ([PR #7](https://github.com/khainguyen21/EVC_Project/pull/7), with follow-ups [#8](https://github.com/khainguyen21/EVC_Project/pull/8) and [#9](https://github.com/khainguyen21/EVC_Project/pull/9)) |
 | Every EVC department | Live ([PR #12](https://github.com/khainguyen21/EVC_Project/pull/12); see feature 4, Also planned) |
@@ -39,9 +39,40 @@ Live ([PR #27](https://github.com/khainguyen21/EVC_Project/pull/27), November 26
 
 Merged ([PR #31](https://github.com/khainguyen21/EVC_Project/pull/31), Khai's idea, not William's): the admin sidebar in the order of the work, and the Dashboard as a checklist for the term (see [Admin cleanup](#admin-cleanup-idea)). Step 3 says to publish a new term only after the running term ends, so the old schedule stays up through finals.
 
-Built, not merged yet (`feature/admin-dashboard-restyle`, December 5, 2026, Khai's idea, not William's): the Dashboard and the admin sidebar now use the schedule's campus signs look. Same words, buttons and steps. See [Dashboard restyle](#dashboard-restyle-december-2026).
+Merged ([PR #33](https://github.com/khainguyen21/EVC_Project/pull/33), December 2026, Khai's idea, not William's): the Dashboard and the admin sidebar now use the schedule's campus signs look. Same words, buttons and steps. See [Dashboard restyle](#dashboard-restyle-december-2026).
 
 > This repo is public. Keep private details out of it, such as the weekly hours William aims to give each tutor. Those belong in admin settings stored in the database.
+
+## Questions for William (December 2026)
+
+One list to take to the next meeting, most important first. Each says whether William asked for the thing or it's our idea. Details are in the sections linked.
+
+**Email (do these together in person)**
+- **Safe sender test.** School Outlook sends our emails to quarantine, and students can't release them. Adding `evc.tutor.schedule@gmail.com` to Outlook's Safe senders fixed it for Khai's school address (December 10). Add it in William's Outlook, then send him one test alert. If it still doesn't arrive, the staff mail filter (Mimecast) is holding it, and the fix is a helpdesk ticket asking IT to allow the sender.
+- ~~Has any alert ever reached him?~~ Answered December 10: **no**, none of the alerts sent since December 8 reached him. Until this is fixed, he should check Tutor Availability for new replies instead of waiting for an email.
+- **Tell tutors to use a personal email** in the email that sends them the form link. The form already suggests it.
+- **Sending from our own address** (our idea): move from the Gmail account to `noreply@evctutoring.com`, which school filters trust more. Does he mind the sender changing?
+
+**Professors in the form** (Khai's idea, December 10)
+- How does he get the professors' hours each term now, and is typing them into Manage Staff a hassle?
+- Professors shouldn't use the student form: it needs a student ID, and the planner would count them as student tutors (20-hour warning, usual hours, budget totals), which he said not to do (see [feature 1](#1-shift-planner)). If entering them is a hassle, a separate professor link that goes to Manage Staff for him to approve is the safer version. Build it only if he says yes.
+
+**During the winter pilot** (both our ideas)
+- Does the "Who can tutor ___?" search help? (see [feature 4, Also planned](#also-planned))
+- Do the Dashboard checklist's steps match how he works? (see [Admin cleanup](#admin-cleanup-idea))
+- Copying one day to another ("Wednesday same as Monday") is the first planner addition on the list. Does he still want it after using the planner for a real term?
+
+**After Khai leaves** (spring 2027, our idea)
+- Who should own the site's accounts (Vercel, Supabase, the Gmail account) and the `evctutoring.com` domain, and who fixes problems?
+- Front desk check-in: what program runs on that computer, who manages it, and can it export visit numbers? Who reads those numbers?
+- Who could approve a small yearly support fee, and who owns the code?
+
+**Small leftovers (none blocking)**
+- Website text: are pay, the hiring list (it still lists Math 63), the contact names and the II-210 Reg IDs current? (see [feature 1](#waiting-on-william))
+- 15-minute or 5-minute times on the form and planner?
+- COMSC 021: a typo or an old course? Should "Criminology" count as Administration of Justice? Which subjects should Publish list? (see [feature 4](#4-publish-to-the-public-schedule))
+- Print: are the titles right? Is there a separate LE/VPA schedule? Full names for the LE-237 and VPA rooms? (see [feature 3](#3-print--save-as-pdf))
+- Did the EVC webmaster say whether the official page can link to the live site?
 
 ---
 
@@ -228,9 +259,9 @@ Branch: `feature/confirmation-email`
 
 ### Waiting on William
 
-- Do tutors need their own receipt email, or is the thank-you screen enough?
-- If they do, approve its wording. (He approved the Gmail sender and replies going to evc.edu.)
-- Check his junk folder for the first alert and mark it "Not junk".
+Answered (December 2026): tutors get a receipt email ([PR #36](https://github.com/khainguyen21/EVC_Project/pull/36)), in the designed version William liked ([PR #38](https://github.com/khainguyen21/EVC_Project/pull/38)).
+
+Still open: whether the emails reach school Outlook at all. See [Questions for William](#questions-for-william-december-2026).
 
 ### Setup (Khai)
 
