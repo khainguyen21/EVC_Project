@@ -308,7 +308,7 @@ describe("inCatalog", () => {
     ["MATH-63", "an old course number"],
     ["ENGL-1A", "an old course number, now ENGL C1000"],
     ["MATH-C1000", "Stats is STAT C1000, not MATH"],
-    ["ENGL-C1002", "a C course the catalog doesn't have"],
+    ["ENGL-C1003", "a C course the catalog doesn't have"],
     ["MATH-0", "no course zero"],
   ])("doesn't know %s: %s", (code) => {
     expect(inCatalog(code)).toBe(false);
@@ -366,8 +366,20 @@ describe("unknownCourses", () => {
   });
 
   it("names a C course the catalog doesn't have", () => {
-    expect(unknownCourses("ENGL C1002")).toEqual(["ENGL C1002"]);
+    expect(unknownCourses("ENGL C1003")).toEqual(["ENGL C1003"]);
     expect(unknownCourses("MATH C1000")).toEqual(["MATH C1000"]);
+  });
+
+  it("follows the 2026-2027 catalog: new courses read, dropped ones are named", () => {
+    expect(
+      unknownCourses("ECON C2001, Econ C2002, ARTH C1100, Art History C1200, ENGL C1002, HIST C1001, COMSC 10"),
+    ).toEqual([]);
+    expect(unknownCourses("ECON 10A, Math 14, HIST 17A, PHYS 4A")).toEqual([
+      "ECON 010A",
+      "MATH 014",
+      "HIST 017A",
+      "PHYS 004A",
+    ]);
   });
 
   it("accepts a number that names a lettered series, like PHYS 7 for 7A, 7B and 7C", () => {

@@ -380,6 +380,7 @@ From William's original workflow: when a student asks for a rare subject, such a
   - **Manage Staff's Field box** lists the sections on the public schedule now first, then every other section Publish can use, so a new section gets the same name Publish would give it. William can still type any name.
   - **Fixed along the way:** a slash standing alone ("Chem 1A / 1B") crashed the public search and the form; it now reads as "and". The reader no longer takes "Calc2", "72and" or "71/Calc" for course numbers, and asks William to check them instead. A number after a word it can't read no longer goes to the department before it: "English 1A, Mth 20" used to read the 20 as ENGL 20.
   - **Upkeep:** EVC adds courses every year. A new course gets the softer warning until the list is updated, by pasting the new catalog list the same way.
+  - **Updated December 10, 2026** to the 2026-2027 catalog (Khai's list, kept with course names in [docs/evc-catalog-2026-2027.md](evc-catalog-2026-2027.md)). New: Art History (ARTH C1100, C1200), ECON C2001 and C2002 (they replace ECON 10A and 10B), ENGL C1002, HIST C1001 and C1002, COMSC 10 and 50, and more. Gone: Service Learning, MATH 14 and 52, HIST 17A and 17B, ENGL 1B, PHYS 4A and others, so a tutor who writes one of those now gets the softer warning.
   - "Criminology" still shows "subjects need review", since EVC has no Criminology course (see Waiting on William).
 - Send the "your shifts are posted" email (see feature 2).
 

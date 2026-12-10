@@ -1,7 +1,9 @@
 /**
  * Every EVC department, from the course descriptions pages of the college's
- * online catalog (read October 2026), so the course reader knows the codes
- * EVC actually uses instead of guessing them.
+ * 2026-2027 online catalog (read December 10, 2026), so the course reader
+ * knows the codes EVC actually uses instead of guessing them. The full list,
+ * with course names, is in docs/evc-catalog-2026-2027.md: compare the next
+ * catalog with it to see what changed.
  *
  * `code` is the prefix most of the department's courses use. `also` lists
  * other spellings: the catalog's second prefix for its C1000 course
@@ -26,7 +28,7 @@ export const DEPARTMENTS: Department[] = [
     code: "ACCTG",
     name: "Accounting",
     also: ["ACCT"],
-    courses: "001A 001B 022 030 040A 062 063 095 096A 096B 096C 097 101 138 510",
+    courses: "001A 001B 022 030 040A 062 063 095 096A 096B 096C 097 101 510",
   },
   {
     code: "AJ",
@@ -42,7 +44,12 @@ export const DEPARTMENTS: Department[] = [
     code: "ART",
     name: "Art",
     courses: `012 013 014 024 025 026A 032 035 038 039 042 043 055A 055B 055C 055D 060A 060B 060C 060D
-      062A 062B 066 067 068 075 076A 090 091 092 093 096 097 500 510 562`,
+      062A 062B 066 067 068 075 076A 090 093 096 097 500 510 562`,
+  },
+  {
+    code: "ARTH",
+    name: "Art History",
+    courses: "C1100 C1200",
   },
   {
     code: "AI",
@@ -73,8 +80,8 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "AUTO",
     name: "Automotive Technology",
-    courses: `102 103 105 106 117 118 119 120 121 122 125 127 132A 132B 132C 135 138 170 171 172 173
-      181A 181B 182A 182B 182C 182D 204`,
+    courses: `102 103 105 106 117 118 119 120 121 122 125 127 132A 132B 132C 135 138 170 171 173 181A
+      181B 182A 182B 182C 182D 204`,
   },
   {
     code: "BIOL",
@@ -96,7 +103,7 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "BIS",
     name: "Business Information Systems",
-    courses: "007 011 012 016 017 039 095 101 102 104 106 109 121 135 138 160 161 162 535",
+    courses: "007 012 016 017 039 101 102 109 135 138 160 161 162 535",
   },
   {
     code: "CHEM",
@@ -112,7 +119,7 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "CIT",
     name: "Computer & Information Technology",
-    courses: "010 020 040 041J 043A 044 050 054 101 130A 134A",
+    courses: "010 020 040 041J 043A 044 050 130A 134A",
   },
   {
     code: "CADD",
@@ -123,7 +130,7 @@ export const DEPARTMENTS: Department[] = [
     code: "COMSC",
     name: "Computer Science",
     also: ["CS"],
-    courses: "020 028 041 042 075 076 077 078 079C 080",
+    courses: "010 020 028 041 042 050 075 076 077 078 079C 080",
   },
   {
     code: "COUNS",
@@ -138,12 +145,12 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "DLIT",
     name: "Digital Literacy",
-    courses: "101 102 103 104 105 106 107 108 109 110 111 501 502 503 504 505 506 507 511",
+    courses: "101 102 103 104 105 107 110 111 501 502 503 504 505 507 510 511",
   },
   {
     code: "ECON",
     name: "Economics",
-    courses: "010A 010B",
+    courses: "C2001 C2002 020",
   },
   {
     code: "EDIT",
@@ -153,18 +160,19 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "ENGR",
     name: "Engineering",
-    courses: "010 010A 010L 018 030 050 050L 061 066 066A 066L 069 071",
+    courses: "010 010A 010L 018 030 050 050L 061 066A 066L 069 071",
   },
   {
     code: "ENGL",
     name: "English",
-    courses: "C1000 C1001 001B 028 032 052 062 072 073 080 082A 084A 084B 086A 086B 105 501L",
+    courses: "C1000 C1001 C1002 028 032 052 062 072 073 080 082A 084A 084B 086A 086B 105 501L",
   },
   {
     code: "ESL",
     name: "English As a Second Language",
     courses: `350L 352 353 354 357 360L 362 363 364 367 370L 372 372L 373 374 376 377 380 380L 386 390
-      390L 396 501 502 506 507 511 512 514 516 521 522 523 533 540L`,
+      390L 396 501 502 505 506 507 511 512 516 521 522 523 533 540L 572 572L 573 574 576 577 580 580L 586
+      590 590L 596`,
   },
   {
     code: "ENVIR",
@@ -200,7 +208,7 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "HIST",
     name: "History",
-    courses: "001 003A 003B 010A 010B 014 017A 017B 021 022 023 035 040 045 047",
+    courses: "C1001 C1002 001 003A 003B 010A 010B 014 021 022 023 035 040 045 047",
   },
   {
     code: "HUMNT",
@@ -215,9 +223,9 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "KINS",
     name: "Kinesiology",
-    courses: `008A 008B 008C 009A 009B 009C 009D 012A 012B 012C 012D 022 023 025 031 033 034 037 037B
-      037C 038A 038B 038C 039A 039B 039C 043 047A 047B 047C 051A 051B 051C 052A 052B 052C 052D
-      053A 053B 053C 054 055 056A 056B 056C 058 060L 070A 500`,
+    courses: `008A 008B 008C 009A 009B 009C 009D 012A 012B 012C 012D 022 023 025 033 034 037 037B 037C
+      038A 038B 038C 039A 039B 039C 043 047A 047B 047C 051A 051B 051C 052A 052B 052C 052D 053A 053B 053C
+      054 055 056A 056B 056C 070A 500`,
   },
   {
     code: "LA",
@@ -237,8 +245,7 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "MATH",
     name: "Mathematics",
-    courses: `013 014 020 021 021L 022 025 052 061 062 066 066L 067 067L 070 071 071L 072 072L 073 078
-      079`,
+    courses: "013 020 021 021L 022 025 061 062 066 066L 067 067L 070 071 071L 072 072L 073 078 079",
   },
   {
     code: "MUSIC",
@@ -260,7 +267,7 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "PHIL",
     name: "Philosophy",
-    courses: "010 030 040 060 065 070 090",
+    courses: "010 030 040 055 060 065 070 090",
   },
   {
     code: "PHOTO",
@@ -282,7 +289,7 @@ export const DEPARTMENTS: Department[] = [
     code: "PHYS",
     name: "Physics",
     also: ["PHYSIC"],
-    courses: "001 002A 002B 004A 007A 007B 007C",
+    courses: "001 002A 002B 007A 007B 007C",
   },
   {
     code: "POLSC",
@@ -294,12 +301,7 @@ export const DEPARTMENTS: Department[] = [
     code: "PSYCH",
     name: "Psychology",
     also: ["PSYC"],
-    courses: "C1000 012 018 020 025 026 027 030 051 052 053 054 055 060 092 096 099 100 510",
-  },
-  {
-    code: "SERV",
-    name: "Service Learning",
-    courses: "002",
+    courses: "C1000 012 018 020 025 026 027 028 030 051 052 053 054 055 060 092 096 098 099 100",
   },
   {
     code: "SL",
@@ -315,7 +317,7 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "SPAN",
     name: "Spanish",
-    courses: "001A 001B 020A 020B 031 032 033 035 036A 036B 037A 037B 038 039",
+    courses: "001A 001B 020A 020B 031 032 033 035 036A 036B 037A 037B",
   },
   {
     code: "STAT",
@@ -346,7 +348,7 @@ export const DEPARTMENTS: Department[] = [
   {
     code: "WOMS",
     name: "Women's Studies",
-    courses: "010",
+    courses: "010 027",
   },
   {
     code: "WE",
