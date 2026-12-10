@@ -34,11 +34,11 @@ export const COVERAGE_GOAL: Record<Building, number> = {
 export const EVENING_START = 17 * 60;
 
 /** MS-112 must always have both. "Any Math" and the old MATH 63 don't count. */
-const CALC = ["MATH-66", "MATH-67", "MATH-71", "MATH-72", "MATH-73", "MATH-78", "MATH-79"];
-const STATS = ["STAT-C1000"];
+export const CALC = ["MATH-66", "MATH-67", "MATH-71", "MATH-72", "MATH-73", "MATH-78", "MATH-79"];
+export const STATS = ["STAT-C1000"];
 
 /** Nice to have in MS-112 through the day. Any course in the department counts. */
-const WANTED = [
+export const WANTED = [
   { label: "Chemistry", department: "CHEM" },
   { label: "Physics", department: "PHYS" },
 ];
@@ -71,7 +71,7 @@ export interface Coverage {
 }
 
 /** Departments taught outside LE-237, which takes everything else. */
-const DEPARTMENT_BUILDINGS: Record<string, Building> = {
+export const DEPARTMENT_BUILDINGS: Record<string, Building> = {
   ASTRO: "MS-112",
   CHEM: "MS-112",
   COMSC: "MS-112",

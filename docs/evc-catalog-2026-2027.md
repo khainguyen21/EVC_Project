@@ -7,7 +7,7 @@ The EVC 2026-2027 catalog has 613 courses in 63 fields. Each line below is the c
 - Three fields use two code prefixes: Communication Studies (COMM and COMS), Political Science (POLS and POLSC), and Psychology (PSYC and PSYCH).
 - Course names are copied exactly as the catalog writes them, including two spelling mistakes in TI-051 and TI-053.
 
-**How the app uses this file:** it doesn't. The app's course reader uses the course numbers in `src/utils/departments.ts`, which match this list except Individualized Instruction (II), which the app leaves out on purpose (II-210 is the tutoring course itself). This file is kept so that next year's catalog can be compared with it, and so the course names are on hand if the app ever needs them.
+**How the app uses this file:** it doesn't. The app's course reader uses the course numbers in `src/utils/departments.ts`, which match this list except Individualized Instruction (II), which the app leaves out on purpose (II-210 is the tutoring course itself). The tests check that the two still match, and `scripts/compare-catalog.ts` reads lists in this format (see "How to update the catalog" in the roadmap). The course names are kept here in case the app ever needs them.
 
 ## Accounting (ACCTG)
 
