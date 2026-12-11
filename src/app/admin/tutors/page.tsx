@@ -7,6 +7,17 @@ import { useToast } from "@/components/admin/ToastProvider";
 import { fetchTutors } from "@/utils/fetchTutors";
 import ConfirmModal from "@/components/admin/ConfirmModal";
 import {
+  countRoles,
+  matchesSearch,
+  roleOf,
+  staffDirectory,
+  type RoleFilter,
+} from "@/utils/staffDirectory";
+import {
+  readRememberedStaffRole,
+  rememberStaffRole,
+} from "@/lib/rememberedStaffRole";
+import {
   Users,
   Plus,
   Edit2,
@@ -23,6 +34,11 @@ export default function ManageTutorsPage() {
   const [tutors, setTutors] = useState<Tutor[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+
+  // Someone William just added. The list is A to Z, so a new name can land
+  // anywhere in it: their row is scrolled to and lit up for a few seconds.
+  const [justAddedId, setJustAddedId] = useState<number | null>(null);
 
   // Confirm modal state
   const [confirmModal, setConfirmModal] = useState<{
@@ -44,7 +60,7 @@ export default function ManageTutorsPage() {
   const [loadError, setLoadError] = useState(false);
 
   const loadTutors = () => {
-    fetchTutors(fetch, "/api/tutors?sort=recent")
+    fetchTutors(fetch, "/api/tutors")
       .then((list) => {
         setTutors(list);
         setLoadError(false);
@@ -63,8 +79,26 @@ export default function ManageTutorsPage() {
   };
 
   useEffect(() => {
+    // Read here, not in useState: the server render has no sessionStorage.
+    setRoleFilter(readRememberedStaffRole());
     loadTutors();
   }, []);
+
+  const pickRole = (role: RoleFilter) => {
+    setRoleFilter(role);
+    rememberStaffRole(role);
+  };
+
+  // Scroll to the person just added once their row is on screen, then let
+  // the highlight fade after a few seconds.
+  useEffect(() => {
+    if (justAddedId === null) return;
+    document
+      .getElementById(`staff-row-${justAddedId}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timer = setTimeout(() => setJustAddedId(null), 4000);
+    return () => clearTimeout(timer);
+  }, [justAddedId, tutors]);
 
   const handleAddTutor = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,6 +112,14 @@ export default function ManageTutorsPage() {
       });
 
       if (res.ok) {
+        const added = { name: newName, type: newType, subjects: [] };
+        const { tutor } = await res.json().catch(() => ({ tutor: null }));
+        // Make sure the role button and search don't hide the new person.
+        if (roleFilter !== "all" && roleFilter !== roleOf(added)) {
+          pickRole("all");
+        }
+        if (!matchesSearch(added, searchTerm)) setSearchTerm("");
+        if (typeof tutor?.id === "number") setJustAddedId(tutor.id);
         setIsAdding(false);
         setNewName("");
         setNewType("tutor");
@@ -152,9 +194,26 @@ export default function ManageTutorsPage() {
     });
   };
 
-  const filteredTutors = tutors.filter((t) =>
-    t.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const filteredTutors = staffDirectory(tutors, roleFilter, searchTerm);
+  const roleCounts = countRoles(tutors);
+  const roleButtons: {
+    role: RoleFilter;
+    label: string;
+    color: string;
+    tint: string;
+  }[] = [
+    { role: "all", label: "Everyone", color: "#0f172a", tint: "#f1f5f9" },
+    { role: "professor", label: "Professors", color: "#4f46e5", tint: "#eef2ff" },
+    { role: "staff", label: "Staff", color: "#16a34a", tint: "#f0fdf4" },
+    { role: "tutor", label: "Tutors", color: "#2563eb", tint: "#eff6ff" },
+  ];
+  // Words for the empty list: "No professors match "bio"."
+  const groupWord =
+    roleFilter === "all"
+      ? "staff members"
+      : roleFilter === "staff"
+        ? "staff"
+        : `${roleFilter}s`;
 
   return (
     <div style={{ animation: "fadeIn 0.5s ease" }}>
@@ -363,7 +422,7 @@ export default function ManageTutorsPage() {
               </label>
               <select
                 value={newType}
-                onChange={(e) => setNewType(e.target.value as any)}
+                onChange={(e) => setNewType(e.target.value as typeof newType)}
                 style={{
                   padding: "12px 16px",
                   border: "2px solid #e2e8f0",
@@ -449,7 +508,8 @@ export default function ManageTutorsPage() {
             />
             <input
               type="text"
-              placeholder="Search staff..."
+              placeholder="Search name or subject..."
+              aria-label="Search by name or subject"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
@@ -465,6 +525,69 @@ export default function ManageTutorsPage() {
             />
           </div>
         </div>
+
+        {!loading && !loadError && tutors.length > 0 && (
+          <div
+            role="group"
+            aria-label="Show one role"
+            style={{
+              padding: "14px 32px",
+              borderBottom: "1px solid #e2e8f0",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "8px",
+            }}
+          >
+            {roleButtons.map(({ role, label, color, tint }) => {
+              const picked = roleFilter === role;
+              const count = roleCounts[role];
+              // An empty group can't be picked, but stays clickable while
+              // picked (say the last professor was just deleted).
+              const empty = count === 0 && !picked;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  aria-pressed={picked}
+                  disabled={empty}
+                  onClick={() => pickRole(role)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "7px 14px",
+                    borderRadius: "999px",
+                    border: `1px solid ${picked ? color : "#e2e8f0"}`,
+                    background: picked ? color : "white",
+                    color: picked ? "white" : empty ? "#cbd5e1" : "#334155",
+                    fontSize: "0.9rem",
+                    fontWeight: 600,
+                    cursor: empty ? "default" : "pointer",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {label}
+                  <span
+                    style={{
+                      minWidth: "22px",
+                      padding: "1px 7px",
+                      borderRadius: "999px",
+                      background: picked
+                        ? "rgba(255,255,255,0.22)"
+                        : empty
+                          ? "#f8fafc"
+                          : tint,
+                      color: picked ? "white" : empty ? "#cbd5e1" : color,
+                      fontSize: "0.8rem",
+                    }}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {loading ? (
           <div
@@ -574,22 +697,42 @@ export default function ManageTutorsPage() {
               <Users size={32} />
             </div>
             <p style={{ fontSize: "1.1rem", margin: 0 }}>
-              No staff members found.
+              {tutors.length === 0
+                ? "No staff members yet."
+                : searchTerm.trim()
+                  ? `No ${groupWord} match “${searchTerm.trim()}”.`
+                  : `No ${groupWord} right now.`}
             </p>
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm("")}
-                style={{
-                  color: "#10b981",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  fontWeight: "600",
-                }}
-              >
-                Clear search
-              </button>
-            )}
+            <div style={{ display: "flex", gap: "16px" }}>
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm("")}
+                  style={{
+                    color: "#10b981",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    fontWeight: "600",
+                  }}
+                >
+                  Clear search
+                </button>
+              )}
+              {roleFilter !== "all" && (
+                <button
+                  onClick={() => pickRole("all")}
+                  style={{
+                    color: "#10b981",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    fontWeight: "600",
+                  }}
+                >
+                  Show everyone
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div style={{ overflowX: "auto" }}>
@@ -659,21 +802,26 @@ export default function ManageTutorsPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredTutors.map((tutor, index) => (
+                {filteredTutors.map((tutor, index) => {
+                  const justAdded = tutor.id === justAddedId;
+                  const restingColor = justAdded ? "#ecfdf5" : "transparent";
+                  return (
                   <tr
-                    key={index}
+                    key={tutor.id ?? `row-${index}`}
+                    id={tutor.id ? `staff-row-${tutor.id}` : undefined}
                     style={{
                       borderBottom:
                         index === filteredTutors.length - 1
                           ? "none"
                           : "1px solid #e2e8f0",
-                      transition: "background-color 0.2s",
+                      backgroundColor: restingColor,
+                      transition: "background-color 0.6s",
                     }}
                     onMouseEnter={(e) =>
                       (e.currentTarget.style.backgroundColor = "#f8fafc")
                     }
                     onMouseLeave={(e) =>
-                      (e.currentTarget.style.backgroundColor = "transparent")
+                      (e.currentTarget.style.backgroundColor = restingColor)
                     }
                   >
                     <td style={{ padding: "20px 32px" }}>
@@ -823,7 +971,8 @@ export default function ManageTutorsPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

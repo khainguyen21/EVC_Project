@@ -441,3 +441,13 @@ Khai's idea, December 5, 2026. William hasn't asked for it. Built on `feature/ad
 - **Printing can't be ticked off,** since the app can't know whether William printed. Once steps 1 to 3 are done, the sign says "Done. On the website now." and step 4 says "Ready" instead of "To do".
 - **The sidebar** uses the same font and numbered plates. It stays in place while scrolling. On phones it becomes a strip across the top instead of squeezing the page.
 - The other admin pages keep their own look for now.
+
+### Manage Staff: role order and role buttons (December 2026)
+
+Khai's idea, December 11, 2026. William hasn't asked for it. Built on `feature/staff-role-filter`.
+
+- **Professors first, then staff, then tutors,** each group A to Z. Before, the newest-added person was at the top, so a name could be anywhere.
+- **Role buttons above the list:** Everyone, Professors, Staff, Tutors, each with a count. A group with nobody in it can't be picked. The page remembers the last button for the browser tab, so opening Edit on someone and coming back keeps the same list.
+- **The search box also searches subjects,** so "bio" with Tutors picked lists the Biology tutors.
+- **Someone just added** is scrolled to and lit green for a few seconds, since A to Z can put them mid-list. If the picked button or the search would hide them, the page switches back to Everyone or clears the search.
+- Ask William whether he wants this order, or Tutors first since there are more of them.
