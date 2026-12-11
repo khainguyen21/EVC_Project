@@ -28,6 +28,15 @@ import { formatCourseCode, unknownCourses } from "@/utils/courseCodes";
 import { pickDefaultTerm } from "@/utils/term";
 import { getCampusNow } from "@/utils/availability";
 import { searchSubmissions } from "@/utils/submissionSearch";
+import {
+  SUBMISSION_SORTS,
+  sortSubmissions,
+  type SubmissionSort,
+} from "@/utils/submissionOrder";
+import {
+  readRememberedSubmissionSort,
+  rememberSubmissionSort,
+} from "@/lib/rememberedSubmissionSort";
 import type { BuildingHours } from "@/utils/centerHours";
 import {
   SUBMISSION_FLAG_LABELS,
@@ -110,6 +119,7 @@ export default function AvailabilityInboxPage() {
 
   const [statusFilter, setStatusFilter] = useState<SubmissionStatus | "all">("all");
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SubmissionSort>("name");
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isAdding, setIsAdding] = useState(false);
@@ -119,6 +129,11 @@ export default function AvailabilityInboxPage() {
     onConfirm: () => void;
   } | null>(null);
 
+  const pickSort = (next: SubmissionSort) => {
+    setSort(next);
+    rememberSubmissionSort(next);
+  };
+
   useEffect(() => {
     let stale = false;
     adminFetch<{ terms: AdminTerm[] }>("/api/terms")
@@ -126,6 +141,9 @@ export default function AvailabilityInboxPage() {
         if (stale) return;
         setTerms(terms);
         setTermId(pickDefaultTerm(terms, getCampusNow().date, readRememberedTerm())?.id ?? null);
+        // Read with the term, not in useState: the server render has no
+        // sessionStorage. The list only shows once submissions load after this.
+        setSort(readRememberedSubmissionSort());
         setLoadError(null);
         if (terms.length === 0) setLoading(false);
       })
@@ -189,10 +207,16 @@ export default function AvailabilityInboxPage() {
     return c;
   }, [matched]);
 
-  const visible =
-    statusFilter === "all"
-      ? matched
-      : matched.filter((s) => s.status === statusFilter);
+  const visible = useMemo(
+    () =>
+      sortSubmissions(
+        statusFilter === "all"
+          ? matched
+          : matched.filter((s) => s.status === statusFilter),
+        sort,
+      ),
+    [matched, statusFilter, sort],
+  );
 
   const afterChange = (message: string) => {
     reloadSubmissions();
@@ -514,7 +538,7 @@ export default function AvailabilityInboxPage() {
             </span>
           </div>
 
-          <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap", alignItems: "center" }}>
             {(["all", "pending", "approved", "declined"] as const).map((f) => (
               <button
                 key={f}
@@ -532,13 +556,51 @@ export default function AvailabilityInboxPage() {
                 {f === "all" ? "All" : STATUS_STYLES[f].label} ({counts[f]})
               </button>
             ))}
+
+            <div
+              role="group"
+              aria-label="Sort the list"
+              style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "6px" }}
+            >
+              <span style={{ color: "#64748b", fontSize: "0.85rem", fontWeight: 600 }}>Sort:</span>
+              <div
+                style={{
+                  display: "inline-flex",
+                  padding: "3px",
+                  background: "#f1f5f9",
+                  borderRadius: "10px",
+                }}
+              >
+                {SUBMISSION_SORTS.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={sort === value}
+                    onClick={() => pickSort(value)}
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: "8px",
+                      border: "none",
+                      background: sort === value ? "white" : "transparent",
+                      boxShadow: sort === value ? "0 1px 3px rgba(15,23,42,0.12)" : "none",
+                      color: sort === value ? "#0f172a" : "#64748b",
+                      fontWeight: 600,
+                      fontSize: "0.85rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ background: "#f8fafc", textAlign: "left" }}>
-                  {["", "Name", "Subjects", "Units", "Status", "Flags"].map((h) => (
+                  {["", "Name", "Subjects", "Units", "Sent", "Status", "Flags"].map((h) => (
                     <th
                       key={h}
                       style={{
@@ -581,6 +643,14 @@ export default function AvailabilityInboxPage() {
                           {s.subjectsRaw}
                         </td>
                         <td style={{ padding: "14px 16px" }}>{s.units}</td>
+                        <td style={{ padding: "14px 16px", whiteSpace: "nowrap", fontSize: "0.9rem", color: "#334155" }}>
+                          {formatDateTime(s.createdAt)}
+                          {s.resubmittedAt && (
+                            <div style={{ color: "#64748b", fontSize: "0.8rem" }}>
+                              updated {formatDateTime(s.resubmittedAt)}
+                            </div>
+                          )}
+                        </td>
                         <td style={{ padding: "14px 16px" }}>
                           <span style={pill(status.bg, status.color)}>{status.label}</span>
                         </td>
@@ -600,7 +670,7 @@ export default function AvailabilityInboxPage() {
 
                       {expanded && (
                         <tr style={{ borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
-                          <td colSpan={6} style={{ padding: "4px 24px 24px 44px" }}>
+                          <td colSpan={7} style={{ padding: "4px 24px 24px 44px" }}>
                             {editingId === s.id ? (
                               <div style={{ ...cardStyle, padding: "24px" }}>
                                 <AvailabilityForm
@@ -636,7 +706,7 @@ export default function AvailabilityInboxPage() {
                 })}
                 {visible.length === 0 && (
                   <tr>
-                    <td colSpan={6} style={{ padding: "24px", textAlign: "center", color: "#64748b" }}>
+                    <td colSpan={7} style={{ padding: "24px", textAlign: "center", color: "#64748b" }}>
                       {searching
                         ? matched.length === 0
                           ? "No one matches this search. Check the spelling, or try the department, like “Chemistry”."

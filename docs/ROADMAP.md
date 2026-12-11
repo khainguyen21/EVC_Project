@@ -441,3 +441,11 @@ Khai's idea, December 5, 2026. William hasn't asked for it. Built on `feature/ad
 - **Printing can't be ticked off,** since the app can't know whether William printed. Once steps 1 to 3 are done, the sign says "Done. On the website now." and step 4 says "Ready" instead of "To do".
 - **The sidebar** uses the same font and numbered plates. It stays in place while scrolling. On phones it becomes a strip across the top instead of squeezing the page.
 - The other admin pages keep their own look for now.
+
+### Tutor Availability: Sent column and sort (December 2026)
+
+Khai's idea, December 11, 2026. William hasn't asked for it. Built on `feature/availability-sent-sort`.
+
+- **A Sent column** shows when each tutor first sent the form, and "updated …" under it if they sent it again. Before, the date was only inside each tutor's details.
+- **Sort: A–Z, First sent, Newest.** First sent goes by the first time a tutor sent the form, so a tutor who asked first and later fixed their hours still counts as first. That helps when two tutors want the same slot. Newest counts sending it again, so what came in since William last looked is at the top. The page remembers the choice for the browser tab.
+- Ask William whether "who asked first" is how he decides between two tutors, or whether he goes by something else (hours so far, subjects).
