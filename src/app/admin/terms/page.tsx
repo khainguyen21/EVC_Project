@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { type AdminTerm } from "@/types";
+import { type AdminTerm, type Holiday } from "@/types";
 import { useToast } from "@/components/admin/ToastProvider";
 import ConfirmModal from "@/components/admin/ConfirmModal";
 import BuildingHoursEditor from "@/components/admin/BuildingHoursEditor";
 import { formatTermDate, getTermLifecycle } from "@/utils/term";
+import { formatDateRange, groupClosedDays, type ClosedDayGroup } from "@/utils/closedDayGroups";
 import { useCampusNow } from "@/hooks/useCampusNow";
 import { adminFetch, errorMessage } from "@/lib/adminFetch";
 import { rememberTerm } from "@/lib/rememberedTerm";
@@ -170,15 +171,24 @@ export default function ManageTermsPage() {
       if (res.ok) {
         // Tutor Availability and the Shift Planner open on the term just
         // added, since that's the one he's about to work on.
-        const created: { term?: { id?: unknown } } | null = await res.json().catch(() => null);
+        const created: { term?: { id?: unknown; holidays?: unknown } } | null =
+          await res.json().catch(() => null);
         if (typeof created?.term?.id === "number") rememberTerm(created.term.id);
+        const closedDays = Array.isArray(created?.term?.holidays)
+          ? created.term.holidays.length
+          : 0;
         setIsAdding(false);
         setNewName("");
         setNewStart("");
         setNewEnd("");
         setNewActive(false);
         fetchTerms();
-        showToast("Term added successfully!", "success");
+        showToast(
+          closedDays > 0
+            ? `Term added with ${closedDays} EVC closed day${closedDays === 1 ? "" : "s"}. Check them below.`
+            : "Term added successfully!",
+          "success",
+        );
       } else {
         const errorData = await res.json();
         showToast(errorData?.error || "Failed to add term.", "error");
@@ -366,25 +376,54 @@ export default function ManageTermsPage() {
     }
   };
 
-  const handleDeleteHoliday = (term: AdminTerm, holidayId: number, name: string) => {
+  // For a term made before new terms got EVC's closed days, or to bring back
+  // one removed by mistake. Days already listed are left alone.
+  const handleAddEvcDays = async (term: AdminTerm) => {
+    try {
+      const { added, found } = await adminFetch<{ added: number; found: number }>(
+        `/api/terms/${term.id}/holidays/defaults`,
+        { method: "POST" },
+      );
+      fetchTerms();
+      showToast(
+        found === 0
+          ? `No EVC closed days fall between ${formatTermDate(term.startDate)} and ${formatTermDate(term.endDate)}.`
+          : added === 0
+            ? "Every EVC closed day for these dates is already listed."
+            : `Added ${added} EVC closed day${added === 1 ? "" : "s"}.`,
+        "success",
+      );
+    } catch (error) {
+      showToast(errorMessage(error, "Failed to add closed days."), "error");
+    }
+  };
+
+  // One pill can stand for a run of days (Spring Break), so removing it
+  // removes every day in the run.
+  const handleDeleteClosedDays = (term: AdminTerm, group: ClosedDayGroup<Holiday>) => {
+    const count = group.days.length;
     setConfirmModal({
-      message: `Remove "${name}" from ${term.name}? Tutoring will show as open that day.`,
+      message:
+        count === 1
+          ? `Remove "${group.name}" from ${term.name}? Tutoring will show as open that day.`
+          : `Remove "${group.name}" (${formatDateRange(group.start, group.end)}, ${count} days) from ${term.name}? Tutoring will show as open those days.`,
       onConfirm: async () => {
         setConfirmModal(null);
-        try {
-          const res = await fetch(
-            `/api/terms/${term.id}/holidays/${holidayId}`,
-            { method: "DELETE" },
-          );
-          if (res.ok) {
-            fetchTerms();
-            showToast("Closed day removed.", "success");
-          } else {
-            const errorData = await res.json();
-            showToast(errorData?.error || "Failed to remove.", "error");
-          }
-        } catch {
-          showToast("Network error. Please try again.", "error");
+        const results = await Promise.all(
+          group.days.map((day) =>
+            fetch(`/api/terms/${term.id}/holidays/${day.id}`, { method: "DELETE" })
+              .then((res) => res.ok)
+              .catch(() => false),
+          ),
+        );
+        const removed = results.filter(Boolean).length;
+        fetchTerms();
+        if (removed === count) {
+          showToast(count === 1 ? "Closed day removed." : `Removed ${count} closed days.`, "success");
+        } else if (removed === 0) {
+          showToast("Couldn't remove it. Please try again.", "error");
+        } else {
+          showToast(`Removed ${removed} of ${count} days. Press × again for the rest.`, "error");
         }
       },
     });
@@ -980,23 +1019,54 @@ export default function ManageTermsPage() {
                     paddingTop: "20px",
                   }}
                 >
-                  <h4
+                  <div
                     style={{
-                      fontSize: "0.8rem",
-                      fontWeight: "700",
-                      letterSpacing: "0.06em",
-                      textTransform: "uppercase",
-                      color: "#64748b",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "12px",
+                      flexWrap: "wrap",
                       margin: "0 0 12px 0",
                     }}
                   >
-                    Closed Days ({term.holidays.length})
-                  </h4>
+                    <h4
+                      style={{
+                        fontSize: "0.8rem",
+                        fontWeight: "700",
+                        letterSpacing: "0.06em",
+                        textTransform: "uppercase",
+                        color: "#64748b",
+                        margin: 0,
+                      }}
+                    >
+                      Closed Days ({term.holidays.length})
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => handleAddEvcDays(term)}
+                      title="Adds the EVC holidays and breaks that fall in this term's dates. Days already listed stay as they are."
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        padding: "6px 12px",
+                        background: "white",
+                        color: "#334155",
+                        border: "1px solid #cbd5e1",
+                        borderRadius: "10px",
+                        cursor: "pointer",
+                        fontWeight: "600",
+                        fontSize: "0.8rem",
+                      }}
+                    >
+                      <CalendarOff size={14} /> Add EVC Closed Days
+                    </button>
+                  </div>
 
                   {term.holidays.length === 0 ? (
                     <p style={{ color: "#94a3b8", fontSize: "0.9rem", margin: "0 0 16px 0" }}>
-                      No closed days yet — add campus holidays like Labor Day or
-                      Thanksgiving so tutors aren&apos;t shown as available.
+                      No closed days yet. Press Add EVC Closed Days, or add a day
+                      below, so tutors aren&apos;t shown as available.
                     </p>
                   ) : (
                     <ul
@@ -1009,9 +1079,9 @@ export default function ManageTermsPage() {
                         gap: "8px",
                       }}
                     >
-                      {term.holidays.map((holiday) => (
+                      {groupClosedDays(term.holidays).map((group) => (
                         <li
-                          key={holiday.id}
+                          key={group.days[0].id}
                           style={{
                             display: "inline-flex",
                             alignItems: "center",
@@ -1025,15 +1095,23 @@ export default function ManageTermsPage() {
                             fontWeight: "600",
                           }}
                         >
-                          {holiday.name}
+                          {group.name}
                           <span style={{ fontWeight: 500, opacity: 0.8 }}>
-                            {formatTermDate(holiday.date)}
+                            {formatDateRange(group.start, group.end)}
+                            {group.days.length > 1 && ` · ${group.days.length} days`}
                           </span>
                           <button
-                            onClick={() =>
-                              handleDeleteHoliday(term, holiday.id, holiday.name)
+                            onClick={() => handleDeleteClosedDays(term, group)}
+                            title={
+                              group.days.length === 1
+                                ? `Remove ${group.name}`
+                                : `Remove all ${group.days.length} days of ${group.name}`
                             }
-                            title={`Remove ${holiday.name}`}
+                            aria-label={
+                              group.days.length === 1
+                                ? `Remove ${group.name}`
+                                : `Remove all ${group.days.length} days of ${group.name}`
+                            }
                             style={{
                               display: "flex",
                               alignItems: "center",

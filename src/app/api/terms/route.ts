@@ -4,6 +4,7 @@ import { prisma } from "@/lib/client";
 import { getSession } from "@/lib/session";
 import { TERM_INCLUDE, isoDateSchema, serializeTerm } from "@/lib/terms";
 import type { AdminTerm } from "@/types";
+import { evcClosedDays } from "@/utils/evcClosedDays";
 
 const createTermSchema = z
   .object({
@@ -58,8 +59,8 @@ export async function GET() {
 }
 
 // Admin: create a term. Activating it deactivates whichever term was active.
-// It starts with the building hours of the latest term, which William then
-// changes on the Terms page if this term's differ.
+// It starts with the building hours of the latest term and with EVC's closed
+// days that fall in its dates; William changes either on the Terms page.
 export async function POST(request: Request) {
   try {
     const session = await getSession();
@@ -96,6 +97,12 @@ export async function POST(request: Request) {
           endDate: new Date(endDate),
           isActive,
           buildingHours: { create: last?.buildingHours ?? [] },
+          holidays: {
+            create: evcClosedDays(startDate, endDate).map((day) => ({
+              name: day.name,
+              date: new Date(day.date),
+            })),
+          },
         },
         include: TERM_INCLUDE,
       });

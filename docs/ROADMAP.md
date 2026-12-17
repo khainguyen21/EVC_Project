@@ -402,6 +402,19 @@ EVC publishes a new catalog every year, usually for the fall term. The course re
 
 ---
 
+## Closed days (EVC holidays)
+
+Khai's idea (December 2026), not William's: nobody checks the school calendar each term, so a new term starts with EVC's closed days already listed. William can still remove any of them or add others.
+
+- **Where they come from:** `src/utils/evcClosedDays.ts` works them out by rule, so nobody has to update a list each year. The rules follow the district's yearly holiday schedule (San José-Evergreen CCD, Human Resources, "Holiday Schedule"), and the tests check that they match the 2024–25, 2025–26 and 2026–27 schedules day for day: Fourth of July, Labor Day, Veterans Day (a Tuesday or Wednesday Nov 11 moves back to that Monday), Thanksgiving and the Friday after, seven weekdays of winter break ending on New Year's Day, MLK Day, Presidents' Day (the Friday before and the Monday), Native American Day and Cesar Chavez Day (the Thursday and Friday before Easter), Memorial Day, and Juneteenth. A holiday on a weekend moves to Friday or Monday.
+- **Weekdays only.** Tutoring runs Monday to Friday, so a closed Saturday changes nothing.
+- **Not added, William adds them:** Spring Break, Professional Development Day and other no-class days. They're on the class calendar, not the district's holiday list, and they move every year (Khai's call, December 2026: only days that repeat by rule).
+- **One pill per run:** on Terms & Holidays, days in a row with the same name show as one pill with a date range ("Winter break, December 24th, 2026 – January 1st, 2027 · 7 days"). A weekend in between doesn't break the run. Its × removes every day in it, after a confirm. Each day is still its own row in the database.
+- **Terms made before this:** each term's Closed Days has an "Add EVC Closed Days" button. It adds the missing days and leaves the rest alone, so pressing it twice adds nothing. A day William removed comes back if he presses it.
+- **Each year:** nothing to update. If the district changes a pattern, compare its new holiday schedule with `ruleClosedDays` and add that year to the tests.
+
+---
+
 ## Motion, batch 1 (December 2026)
 
 Khai's idea, December 17, 2026, from a list of UI tips. William hasn't asked for it. Tried first on a practice page (`/admin/lab`, branch `feature/motion-lab`, never merged); Khai liked all nine, so they come in three batches. Built on `feature/motion-batch-1`.
