@@ -9,15 +9,15 @@ import RoomBoard, { startCardDrag } from "@/components/planner/RoomBoard";
 import TutorCard from "@/components/planner/TutorCard";
 import WeekSummary from "@/components/planner/WeekSummary";
 import PublishDialog from "@/components/planner/PublishDialog";
+import DayTabs from "@/components/planner/DayTabs";
 import {
-  hoursText,
   publishStatusLine,
   termOptionLabel,
   usualHoursText,
 } from "@/components/planner/format";
 import { adminFetch, errorMessage } from "@/lib/adminFetch";
 import { readRememberedTerm, rememberTerm } from "@/lib/rememberedTerm";
-import { WEEKDAYS, type Weekday } from "@/utils/centerHours";
+import type { Weekday } from "@/utils/centerHours";
 import {
   freeTimes,
   keepOrder,
@@ -509,38 +509,15 @@ export default function ShiftPlannerPage() {
               marginBottom: 16,
             }}
           >
-            <div style={{ display: "flex", gap: 6 }}>
-              {[...WEEKDAYS, "Week" as const].map((d) => {
-                const counted = d === "Week" ? shifts : shifts.filter((s) => s.day === d);
-                const active = d === "Week" ? showWeek : !showWeek && d === day;
-                return (
-                  <button
-                    key={d}
-                    onClick={() => {
-                      setShowWeek(d === "Week");
-                      if (d !== "Week") setDay(d);
-                    }}
-                    aria-pressed={active}
-                    style={{
-                      padding: "8px 14px",
-                      borderRadius: 10,
-                      border: active ? "1px solid #059669" : "1px solid #e2e8f0",
-                      background: active ? "#ecfdf5" : "white",
-                      color: active ? "#047857" : "#334155",
-                      fontWeight: 700,
-                      fontSize: "0.85rem",
-                      cursor: "pointer",
-                      marginLeft: d === "Week" ? 8 : 0,
-                    }}
-                  >
-                    {d}
-                    <span style={{ fontWeight: 500, color: "#64748b", marginLeft: 6 }}>
-                      {hoursText(counted.reduce((sum, s) => sum + s.end - s.start, 0))}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <DayTabs
+              day={day}
+              showWeek={showWeek}
+              shifts={shifts}
+              onPick={(tab) => {
+                setShowWeek(tab === "Week");
+                if (tab !== "Week") setDay(tab);
+              }}
+            />
 
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <button

@@ -402,6 +402,18 @@ EVC publishes a new catalog every year, usually for the fall term. The course re
 
 ---
 
+## Motion, batch 1 (December 2026)
+
+Khai's idea, December 17, 2026, from a list of UI tips. William hasn't asked for it. Tried first on a practice page (`/admin/lab`, branch `feature/motion-lab`, never merged); Khai liked all nine, so they come in three batches. Built on `feature/motion-batch-1`.
+
+- **Checkmark draw:** after a tutor sends the availability form, the check in "Thanks!" draws itself: the circle closes, then the tick. It looks the same as the old icon once done.
+- **Tab pill glide: tried and dropped.** A highlight that slid to the chosen day (home page filter and Planner tabs). Khai tried it and didn't like it, so both stay as before: the chosen day just lights up.
+- **Number odometer:** the Planner's hours (on each day tab and "h planned this week") roll to the new number when a shift changes. Moved here from the Dashboard idea: the Dashboard's numbers don't change while you look at them.
+- **Shared speeds:** `--motion-*` and `--ease-*` in `globals.css`; shared pieces in `src/components/motion`. Everything stops moving for people who turn on "Reduce motion".
+- **Next batches:** (2) leaf collapse, skeleton handoff, origin-aware menu (the Planner's term picker is the browser's own dropdown, so this needs a custom menu); (3) Publish progress, hold to confirm on Delete All, drag lift in the Planner.
+
+---
+
 ## Admin cleanup (idea)
 
 Khai's idea, November 26, 2026. William hasn't asked for it. Built the same night on `feature/admin-checklist`, at Khai's request: the sidebar in work order and the Dashboard checklist described below. Show it to William and ask whether the steps match how he works.
