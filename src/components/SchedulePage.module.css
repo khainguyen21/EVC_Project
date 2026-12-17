@@ -564,8 +564,9 @@ a.plate:hover {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  /* Text turns white as the pill arrives, not before. */
-  transition: color var(--motion-base) var(--ease-out);
+  /* Text turns white as the pill arrives, not before: the color waits as
+     long as the pill's back edge does. */
+  transition: color var(--motion-fast) var(--ease-out) var(--motion-lag);
 }
 
 /* "of-type": the pill is the first child of .days, so count buttons only. */
