@@ -63,6 +63,15 @@
   --transition-fast: 150ms ease;
   --transition-base: 250ms ease;
   --transition-slow: 350ms ease;
+
+  /* Motion: one set of speeds for every animation, so they feel like one app.
+     See src/components/motion. */
+  --motion-fast: 150ms;
+  --motion-base: 260ms;
+  --motion-slow: 650ms;
+  --motion-lag: 90ms; /* how long a trailing edge waits behind the leading one */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Dark Mode Variables - Creative 'Midnight Forest' Theme */

@@ -28,7 +28,8 @@ import {
   type PlannerTutor,
   type Shift,
 } from "@/utils/planner";
-import { BUILDING_INFO, clock, hoursText, shortTimeRange, timeRange } from "./format";
+import { BUILDING_INFO, clock, hoursNumber, shortTimeRange, timeRange } from "./format";
+import Odometer from "@/components/motion/Odometer";
 
 /** Height of one 15-minute step on the board. */
 const STEP_H = 14;
@@ -292,7 +293,7 @@ export default function RoomBoard({
             {hours[b][day] ? `Open ${timeRange(hours[b][day].open, hours[b][day].close)}` : "Closed today"}
           </div>
           <div style={{ fontSize: "0.72rem", color: "#64748b" }}>
-            {hoursText(weekTotals[b])} planned this week
+            <Odometer value={hoursNumber(weekTotals[b])} /> h planned this week
           </div>
         </div>
       ))}

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  hoursNumber,
+  hoursText,
   publishStatusLine,
   publishedAtText,
   shortTimeRange,
@@ -69,5 +71,21 @@ describe("publishStatusLine", () => {
 describe("publishedAtText", () => {
   it("writes month, day and time without the year or seconds", () => {
     expect(publishedAtText("2026-11-25T23:10:45.000Z")).toMatch(/^Nov 2[56], \d{1,2}:10\s?[AP]M$/);
+  });
+});
+
+describe("hoursNumber and hoursText", () => {
+  it("drops trailing zeros and keeps quarter hours", () => {
+    expect(hoursNumber(0)).toBe("0");
+    expect(hoursNumber(60)).toBe("1");
+    expect(hoursNumber(90)).toBe("1.5");
+    expect(hoursNumber(3465)).toBe("57.75");
+    expect(hoursNumber(20)).toBe("0.33");
+  });
+
+  it("is hoursText without the unit", () => {
+    for (const m of [0, 15, 45, 60, 90, 1200, 3465]) {
+      expect(hoursText(m)).toBe(`${hoursNumber(m)} h`);
+    }
   });
 });

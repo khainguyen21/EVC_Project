@@ -1,6 +1,8 @@
 "use client";
 
 import type { Day } from "@/types";
+import { useGlidePill } from "@/hooks/useGlidePill";
+import motion from "@/components/motion/motion.module.css";
 import styles from "./SchedulePage.module.css";
 
 interface Props {
@@ -27,6 +29,7 @@ const FilterBar = ({
   onCourseChange,
   onDayChange,
 }: Props) => {
+  const { pillRef, itemRef } = useGlidePill(DAYS.indexOf(selectedDay));
   const trimmedQuery = searchQuery.trim();
   const hasFilters =
     trimmedQuery !== "" || selectedCourse !== "" || selectedDay !== "";
@@ -121,9 +124,11 @@ const FilterBar = ({
           role="group"
           aria-labelledby="day-filter-label"
         >
-          {DAYS.map((day) => (
+          <span ref={pillRef} className={`${motion.pill} ${styles.dayPill}`} aria-hidden="true" />
+          {DAYS.map((day, i) => (
             <button
               key={day}
+              ref={itemRef(i)}
               type="button"
               className={[styles.day, selectedDay === day && styles.dayActive]
                 .filter(Boolean)
