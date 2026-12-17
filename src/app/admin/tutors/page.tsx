@@ -193,34 +193,6 @@ export default function ManageTutorsPage() {
 
         <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
           <button
-            onClick={handleDeleteAll}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "12px 20px",
-              background: "white",
-              color: "#ef4444",
-              border: "1px solid #fca5a5",
-              borderRadius: "12px",
-              cursor: "pointer",
-              fontWeight: "600",
-              fontSize: "0.95rem",
-              transition: "all 0.2s",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#fef2f2";
-              e.currentTarget.style.borderColor = "#f87171";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "white";
-              e.currentTarget.style.borderColor = "#fca5a5";
-            }}
-          >
-            <Trash2 size={16} /> Delete All
-          </button>
-
-          <button
             onClick={() => setIsAdding(!isAdding)}
             style={{
               display: "flex",
@@ -829,6 +801,64 @@ export default function ManageTutorsPage() {
           </div>
         )}
       </div>
+
+      {/* Kept far from Add Staff on purpose: one wrong click up there would
+          start the most destructive action on the page. */}
+      {!loading && !loadError && tutors.length > 0 && (
+        <section
+          aria-labelledby="delete-all-heading"
+          style={{
+            marginTop: "48px",
+            padding: "20px 24px",
+            border: "1px solid #fecaca",
+            borderRadius: "16px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "16px",
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <h2
+              id="delete-all-heading"
+              style={{ fontSize: "1rem", fontWeight: 700, color: "#0f172a", margin: 0 }}
+            >
+              Delete every staff member
+            </h2>
+            <p style={{ color: "#64748b", fontSize: "0.9rem", margin: "4px 0 0" }}>
+              {"Removes all staff, with their subjects and shifts. You'll be asked to confirm first."}
+            </p>
+          </div>
+          <button
+            onClick={handleDeleteAll}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "10px 18px",
+              background: "white",
+              color: "#ef4444",
+              border: "1px solid #fca5a5",
+              borderRadius: "12px",
+              cursor: "pointer",
+              fontWeight: "600",
+              fontSize: "0.95rem",
+              transition: "all 0.2s",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "#fef2f2";
+              e.currentTarget.style.borderColor = "#f87171";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "white";
+              e.currentTarget.style.borderColor = "#fca5a5";
+            }}
+          >
+            <Trash2 size={16} /> Delete All
+          </button>
+        </section>
+      )}
       <style>{`
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
