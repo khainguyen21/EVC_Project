@@ -547,7 +547,6 @@ a.plate:hover {
 
 /* Days are one control, so they are drawn joined, like a segmented switch. */
 .days {
-  position: relative; /* the sliding pill is placed inside it */
   display: flex;
 }
 
@@ -564,18 +563,14 @@ a.plate:hover {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  /* Text turns white as the pill arrives, not before: the color waits as
-     long as the pill's back edge does. */
-  transition: color var(--motion-fast) var(--ease-out) var(--motion-lag);
 }
 
-/* "of-type": the pill is the first child of .days, so count buttons only. */
-.day:first-of-type {
+.day:first-child {
   margin-left: 0;
   border-radius: 8px 0 0 8px;
 }
 
-.day:last-of-type {
+.day:last-child {
   border-radius: 0 8px 8px 0;
 }
 
@@ -585,25 +580,14 @@ a.plate:hover {
 
 .dayActive,
 .dayActive:hover {
-  z-index: 2; /* above the pill */
+  z-index: 1;
   border-color: var(--guide);
   background: var(--guide);
   color: #ffffff;
 }
 
-/* The pill slides behind the chosen day, so that day is see-through once the
-   pill is in place. Before the page's JavaScript runs, the day keeps its own
-   fill, so it is never blank. */
-.days[data-pill="on"] .dayActive {
-  background: transparent;
-}
-
-.dayPill {
-  background: var(--guide);
-}
-
 .page .day:focus-visible {
-  z-index: 3;
+  z-index: 2;
 }
 
 .dayShort {
@@ -1200,7 +1184,6 @@ a.plate:hover {
   }
 
   .results,
-  .day,
   .nettutorToggle svg,
   .filterTab,
   .filterTabShown {

@@ -72,35 +72,6 @@
   transition: translate var(--motion-slow) var(--ease-out);
 }
 
-/* Sliding pill behind the chosen tab */
-
-.pill {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* Not placed yet: nothing to show. */
-.pill:not([data-dir]) {
-  visibility: hidden;
-}
-
-/* LESSON: the edge in front moves at once; the back edge waits a moment.
-   That short stretch is what makes it glide instead of jump. */
-.pill[data-dir="right"] {
-  transition:
-    right var(--motion-base) var(--ease-out),
-    left var(--motion-base) var(--ease-out) var(--motion-lag),
-    border-radius var(--motion-base) var(--ease-out);
-}
-
-.pill[data-dir="left"] {
-  transition:
-    left var(--motion-base) var(--ease-out),
-    right var(--motion-base) var(--ease-out) var(--motion-lag),
-    border-radius var(--motion-base) var(--ease-out);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .checkCircle,
   .checkTick {
@@ -108,8 +79,7 @@
     stroke-dashoffset: 0;
   }
 
-  .odoReel,
-  .pill[data-dir] {
+  .odoReel {
     transition: none;
   }
 }
