@@ -1574,6 +1574,21 @@ export default function EditTutorPage() {
                         }}
                       >
                         No shifts scheduled for this staff member.
+                        {/* Teach the next step, not just the empty state. */}
+                        <span
+                          style={{
+                            display: "block",
+                            marginTop: "6px",
+                            fontStyle: "normal",
+                            color: "#64748b",
+                          }}
+                        >
+                          Use <strong>Add Shift</strong> above, or plan everyone at once in the{" "}
+                          <Link href="/admin/planner" style={{ color: "#059669", fontWeight: 600 }}>
+                            Shift Planner
+                          </Link>
+                          .
+                        </span>
                       </td>
                     </tr>
                   )}

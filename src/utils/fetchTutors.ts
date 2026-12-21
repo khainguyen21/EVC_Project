@@ -9,7 +9,7 @@ import type { Tutor } from "@/types";
  * tutor was deleted. A 500 from the route, a Vercel 503 page in HTML or a body
  * without a tutor list all count as failures.
  *
- * `url` defaults to the public list; Manage Staff passes `?sort=recent`.
+ * `url` defaults to the tutors route; tests pass their own.
  */
 export async function fetchTutors(
   fetchImpl: typeof fetch = fetch,

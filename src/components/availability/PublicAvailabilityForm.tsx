@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
 import AvailabilityForm from "./AvailabilityForm";
+import DrawnCheck from "@/components/motion/DrawnCheck";
 import sign from "@/components/SchedulePage.module.css";
 import styles from "@/components/PublicPage.module.css";
 import type { BuildingHours } from "@/utils/centerHours";
@@ -47,11 +47,8 @@ export default function PublicAvailabilityForm({ code, termName, hours }: Props)
       <div>
         <div className={styles.callout} role="status">
           <h2 className={styles.boxTitle}>
-            <CheckCircle2
-              className={styles.boxTitleIcon}
-              size={24}
-              aria-hidden="true"
-            />
+            {/* Draws itself once, so "it worked" is the first thing they see. */}
+            <DrawnCheck className={styles.boxTitleIcon} size={24} />
             Thanks, {input.name.split(" ")[0]}!
           </h2>
           <p className={styles.boxText}>

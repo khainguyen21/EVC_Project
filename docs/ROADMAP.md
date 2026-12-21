@@ -386,6 +386,17 @@ From William's original workflow: when a student asks for a rare subject, such a
 
 ---
 
+## Small UX fixes (December 2026)
+
+Khai's idea, December 16, 2026, from a list of UI tips. William hasn't asked for it. Built on `feature/ux-small-fixes`. Wording and placement only, no new features before the winter pilot.
+
+- **Delete All moved away from Add Staff.** It sat right beside Add Staff in the Manage Staff header. It now has its own box below the staff list, which says what it deletes. It still asks before deleting, and it is hidden when there is nobody to delete.
+- **A tutor with no shifts says what to do next:** use Add Shift, or the Shift Planner (a link).
+- **The Planner's usual-hours Save button says why it is greyed out** ("Fill in both numbers, or clear both") on the page, not only in a hover tooltip, which phones never show. It also looks greyed out now.
+- **Left for later:** Manage Staff's "No staff members found" could say "Click Add Staff". `feature/staff-role-filter` rewrites that message, so it goes there.
+
+---
+
 ## How to update the catalog (once a year)
 
 EVC publishes a new catalog every year, usually for the fall term. The course reader only knows the courses in `src/utils/departments.ts`, so a new course gets the softer "check the course number" warning until that list is updated. Nothing breaks if it waits: the tutor still counts on the planner and is still published. There is no database change, so no migration.
@@ -399,6 +410,31 @@ EVC publishes a new catalog every year, usually for the fall term. The course re
 5. **Run the script again** until it says "Nothing to change". Then update the course count in `src/utils/departments.test.ts` (every course in the list, minus II's).
 6. **Test:** `npm test`, then type a few new and removed courses in the form on the local app and check the warning.
 7. **Note it** under "Every EVC department" above, and open a pull request.
+
+---
+
+## Closed days (EVC holidays)
+
+Khai's idea (December 2026), not William's: nobody checks the school calendar each term, so a new term starts with EVC's closed days already listed. William can still remove any of them or add others.
+
+- **Where they come from:** `src/utils/evcClosedDays.ts` works them out by rule, so nobody has to update a list each year. The rules follow the district's yearly holiday schedule (San José-Evergreen CCD, Human Resources, "Holiday Schedule"), and the tests check that they match the 2024–25, 2025–26 and 2026–27 schedules day for day: Fourth of July, Labor Day, Veterans Day (a Tuesday or Wednesday Nov 11 moves back to that Monday), Thanksgiving and the Friday after, seven weekdays of winter break ending on New Year's Day, MLK Day, Presidents' Day (the Friday before and the Monday), Native American Day and Cesar Chavez Day (the Thursday and Friday before Easter), Memorial Day, and Juneteenth. A holiday on a weekend moves to Friday or Monday.
+- **Weekdays only.** Tutoring runs Monday to Friday, so a closed Saturday changes nothing.
+- **Not added, William adds them:** Spring Break, Professional Development Day and other no-class days. They're on the class calendar, not the district's holiday list, and they move every year (Khai's call, December 2026: only days that repeat by rule).
+- **One pill per run:** on Terms & Holidays, days in a row with the same name show as one pill with a date range ("Winter break, December 24th, 2026 – January 1st, 2027 · 7 days"). A weekend in between doesn't break the run. Its × removes every day in it, after a confirm. Each day is still its own row in the database.
+- **Terms made before this:** each term's Closed Days has an "Add EVC Closed Days" button. It adds the missing days and leaves the rest alone, so pressing it twice adds nothing. A day William removed comes back if he presses it.
+- **Each year:** nothing to update. If the district changes a pattern, compare its new holiday schedule with `ruleClosedDays` and add that year to the tests.
+
+---
+
+## Motion, batch 1 (December 2026)
+
+Khai's idea, December 17, 2026, from a list of UI tips. William hasn't asked for it. Tried first on a practice page (`/admin/lab`, branch `feature/motion-lab`, never merged); Khai liked all nine, so they come in three batches. Built on `feature/motion-batch-1`.
+
+- **Checkmark draw:** after a tutor sends the availability form, the check in "Thanks!" draws itself: the circle closes, then the tick. It looks the same as the old icon once done.
+- **Tab pill glide: tried and dropped.** A highlight that slid to the chosen day (home page filter and Planner tabs). Khai tried it and didn't like it, so both stay as before: the chosen day just lights up.
+- **Number odometer:** the Planner's hours (on each day tab and "h planned this week") roll to the new number when a shift changes. Moved here from the Dashboard idea: the Dashboard's numbers don't change while you look at them.
+- **Shared speeds:** `--motion-*` and `--ease-*` in `globals.css`; shared pieces in `src/components/motion`. Everything stops moving for people who turn on "Reduce motion".
+- **Next batches:** (2) leaf collapse, skeleton handoff, origin-aware menu (the Planner's term picker is the browser's own dropdown, so this needs a custom menu); (3) Publish progress, hold to confirm on Delete All, drag lift in the Planner.
 
 ---
 
@@ -449,3 +485,12 @@ Khai's idea, December 11, 2026. William hasn't asked for it. Built on `feature/a
 - **A Sent column** shows when each tutor first sent the form, and "updated …" under it if they sent it again. Before, the date was only inside each tutor's details.
 - **Sort: A–Z, First sent, Newest.** First sent goes by the first time a tutor sent the form, so a tutor who asked first and later fixed their hours still counts as first. That helps when two tutors want the same slot. Newest counts sending it again, so what came in since William last looked is at the top. The page remembers the choice for the browser tab.
 - Ask William whether "who asked first" is how he decides between two tutors, or whether he goes by something else (hours so far, subjects).
+### Manage Staff: role order and role buttons (December 2026)
+
+Khai's idea, December 11, 2026. William hasn't asked for it. Built on `feature/staff-role-filter`.
+
+- **Professors first, then staff, then tutors,** each group A to Z. Before, the newest-added person was at the top, so a name could be anywhere.
+- **Role buttons above the list:** Everyone, Professors, Staff, Tutors, each with a count. A group with nobody in it can't be picked. The page remembers the last button for the browser tab, so opening Edit on someone and coming back keeps the same list.
+- **The search box also searches subjects,** so "bio" with Tutors picked lists the Biology tutors.
+- **Someone just added** is scrolled to and lit green for a few seconds, since A to Z can put them mid-list. If the picked button or the search would hide them, the page switches back to Everyone or clears the search.
+- Ask William whether he wants this order, or Tutors first since there are more of them.

@@ -41,7 +41,12 @@ export function shortTimeRange(start: number, end: number): string {
 
 /** "4 h", "4.5 h", "4.25 h". */
 export function hoursText(minutes: number): string {
-  return `${+(minutes / 60).toFixed(2)} h`;
+  return `${hoursNumber(minutes)} h`;
+}
+
+/** "57.75": the number part of hoursText, for the rolling-digits display. */
+export function hoursNumber(minutes: number): string {
+  return String(+(minutes / 60).toFixed(2));
 }
 
 /** "Nov 25, 3:10 PM", in William's own time zone. */

@@ -9,15 +9,15 @@ import RoomBoard, { startCardDrag } from "@/components/planner/RoomBoard";
 import TutorCard from "@/components/planner/TutorCard";
 import WeekSummary from "@/components/planner/WeekSummary";
 import PublishDialog from "@/components/planner/PublishDialog";
+import DayTabs from "@/components/planner/DayTabs";
 import {
-  hoursText,
   publishStatusLine,
   termOptionLabel,
   usualHoursText,
 } from "@/components/planner/format";
 import { adminFetch, errorMessage } from "@/lib/adminFetch";
 import { readRememberedTerm, rememberTerm } from "@/lib/rememberedTerm";
-import { WEEKDAYS, type Weekday } from "@/utils/centerHours";
+import type { Weekday } from "@/utils/centerHours";
 import {
   freeTimes,
   keepOrder,
@@ -509,38 +509,15 @@ export default function ShiftPlannerPage() {
               marginBottom: 16,
             }}
           >
-            <div style={{ display: "flex", gap: 6 }}>
-              {[...WEEKDAYS, "Week" as const].map((d) => {
-                const counted = d === "Week" ? shifts : shifts.filter((s) => s.day === d);
-                const active = d === "Week" ? showWeek : !showWeek && d === day;
-                return (
-                  <button
-                    key={d}
-                    onClick={() => {
-                      setShowWeek(d === "Week");
-                      if (d !== "Week") setDay(d);
-                    }}
-                    aria-pressed={active}
-                    style={{
-                      padding: "8px 14px",
-                      borderRadius: 10,
-                      border: active ? "1px solid #059669" : "1px solid #e2e8f0",
-                      background: active ? "#ecfdf5" : "white",
-                      color: active ? "#047857" : "#334155",
-                      fontWeight: 700,
-                      fontSize: "0.85rem",
-                      cursor: "pointer",
-                      marginLeft: d === "Week" ? 8 : 0,
-                    }}
-                  >
-                    {d}
-                    <span style={{ fontWeight: 500, color: "#64748b", marginLeft: 6 }}>
-                      {hoursText(counted.reduce((sum, s) => sum + s.end - s.start, 0))}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <DayTabs
+              day={day}
+              showWeek={showWeek}
+              shifts={shifts}
+              onPick={(tab) => {
+                setShowWeek(tab === "Week");
+                if (tab !== "Week") setDay(tab);
+              }}
+            />
 
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <button
@@ -738,7 +715,14 @@ function UsualHours({
         e.preventDefault();
         if (changed && complete && !saving) save();
       }}
-      style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.8rem", color: "#475569" }}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: 6,
+        fontSize: "0.8rem",
+        color: "#475569",
+      }}
     >
       <label htmlFor="usual-hours-min" style={{ fontWeight: 600 }}>
         Usual hours / week
@@ -750,19 +734,25 @@ function UsualHours({
         <button
           type="submit"
           disabled={saving || !complete}
-          title={complete ? undefined : "Fill in both numbers, or clear both"}
+          aria-describedby={complete ? undefined : "usual-hours-why"}
           style={{
             padding: "6px 10px",
             borderRadius: 8,
             border: "none",
-            background: "#059669",
+            background: complete ? "#059669" : "#cbd5e1",
             color: "white",
             fontWeight: 700,
-            cursor: "pointer",
+            cursor: complete ? "pointer" : "not-allowed",
           }}
         >
           {saving ? "Saving…" : "Save"}
         </button>
+      )}
+      {/* Said on the page, not in a hover tooltip: phones never show those. */}
+      {changed && !complete && (
+        <span id="usual-hours-why" style={{ color: "#b45309" }}>
+          Fill in both numbers, or clear both.
+        </span>
       )}
     </form>
   );

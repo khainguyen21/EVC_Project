@@ -1,0 +1,85 @@
+/* Shared animations. Timings come from the --motion-* and --ease-* variables
+   in globals.css. Everything here stops moving under "Reduce motion". */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Checkmark that draws itself */
+
+/* LESSON: pathLength="1" makes each line "1 long", so a dash of 1 pushed
+   1 along hides it, and animating that push to 0 draws it. The circle goes
+   first; the tick starts as the circle closes. */
+.checkCircle,
+.checkTick {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  animation: draw var(--motion-slow) var(--ease-in-out) 250ms forwards;
+}
+
+.checkCircle {
+  transform: rotate(-90deg); /* start drawing from the top */
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.checkTick {
+  animation-duration: 350ms;
+  animation-delay: 800ms;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Rolling digits */
+
+.odometer {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+
+/* LESSON: clip-path hides the reel above and below the slot without
+   overflow: hidden, which would move the text baseline and make the digits
+   sit higher than the words around them. */
+.odoSlot {
+  position: relative;
+  display: inline-block;
+  width: 1ch;
+  clip-path: inset(0);
+}
+
+/* An invisible copy of the digit gives the slot its size and baseline. */
+.odoGhost {
+  visibility: hidden;
+}
+
+.odoReel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  transition: translate var(--motion-slow) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkCircle,
+  .checkTick {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .odoReel {
+    transition: none;
+  }
+}
