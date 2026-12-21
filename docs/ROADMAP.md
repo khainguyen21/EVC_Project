@@ -386,6 +386,17 @@ From William's original workflow: when a student asks for a rare subject, such a
 
 ---
 
+## Small UX fixes (December 2026)
+
+Khai's idea, December 16, 2026, from a list of UI tips. William hasn't asked for it. Built on `feature/ux-small-fixes`. Wording and placement only, no new features before the winter pilot.
+
+- **Delete All moved away from Add Staff.** It sat right beside Add Staff in the Manage Staff header. It now has its own box below the staff list, which says what it deletes. It still asks before deleting, and it is hidden when there is nobody to delete.
+- **A tutor with no shifts says what to do next:** use Add Shift, or the Shift Planner (a link).
+- **The Planner's usual-hours Save button says why it is greyed out** ("Fill in both numbers, or clear both") on the page, not only in a hover tooltip, which phones never show. It also looks greyed out now.
+- **Left for later:** Manage Staff's "No staff members found" could say "Click Add Staff". `feature/staff-role-filter` rewrites that message, so it goes there.
+
+---
+
 ## How to update the catalog (once a year)
 
 EVC publishes a new catalog every year, usually for the fall term. The course reader only knows the courses in `src/utils/departments.ts`, so a new course gets the softer "check the course number" warning until that list is updated. Nothing breaks if it waits: the tutor still counts on the planner and is still published. There is no database change, so no migration.

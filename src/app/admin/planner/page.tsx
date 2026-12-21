@@ -715,7 +715,14 @@ function UsualHours({
         e.preventDefault();
         if (changed && complete && !saving) save();
       }}
-      style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.8rem", color: "#475569" }}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: 6,
+        fontSize: "0.8rem",
+        color: "#475569",
+      }}
     >
       <label htmlFor="usual-hours-min" style={{ fontWeight: 600 }}>
         Usual hours / week
@@ -727,19 +734,25 @@ function UsualHours({
         <button
           type="submit"
           disabled={saving || !complete}
-          title={complete ? undefined : "Fill in both numbers, or clear both"}
+          aria-describedby={complete ? undefined : "usual-hours-why"}
           style={{
             padding: "6px 10px",
             borderRadius: 8,
             border: "none",
-            background: "#059669",
+            background: complete ? "#059669" : "#cbd5e1",
             color: "white",
             fontWeight: 700,
-            cursor: "pointer",
+            cursor: complete ? "pointer" : "not-allowed",
           }}
         >
           {saving ? "Saving…" : "Save"}
         </button>
+      )}
+      {/* Said on the page, not in a hover tooltip: phones never show those. */}
+      {changed && !complete && (
+        <span id="usual-hours-why" style={{ color: "#b45309" }}>
+          Fill in both numbers, or clear both.
+        </span>
       )}
     </form>
   );
