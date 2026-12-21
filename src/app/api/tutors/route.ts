@@ -11,17 +11,14 @@ const createTutorSchema = z.object({
   type: z.enum(["tutor", "professor", "staff"]),
 });
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const sort = searchParams.get("sort");
-
     const tutors = await prisma.tutor.findMany({
       include: {
         subjects: true,
         schedules: true,
       },
-      orderBy: sort === "recent" ? { createdAt: "desc" } : { name: "asc" },
+      orderBy: { name: "asc" },
     });
 
     // Transform DB shape → the shape page.tsx already expects
