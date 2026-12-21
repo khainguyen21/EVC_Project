@@ -1,0 +1,227 @@
+/* ==========================================
+   Admin sign-in ("Campus signs", front door)
+
+   The same green guide sign the Dashboard opens with, so the page before
+   signing in and the page after it look like one building. The sign is the
+   only loud thing; the form sits on the page itself, with no card around it.
+
+   Colors and the sign's build are the Dashboard's own
+   (components/admin/AdminDashboard.module.css). The admin has no dark mode,
+   so neither does this page.
+   ========================================== */
+
+.page {
+  --ink: #1b2620;
+  --muted: #55625b;
+  --rule-strong: #b9c4be;
+  --wash: #f1f4f2;
+  --guide: #00674b;
+  --guide-dark: #00513b;
+  --stop-bg: #fbeceb;
+  --stop-ink: #8f1f24;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px 40px;
+  background: var(--wash);
+  color: var(--ink);
+  font-family:
+    var(--font-overpass), system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+/* Centered on the screen when there is room; on phones it starts near the
+   top so the keyboard doesn't push the fields off screen. */
+@media (min-width: 640px) and (min-height: 640px) {
+  .page {
+    justify-content: center;
+    padding: 48px 24px;
+  }
+}
+
+.column {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* ==========================================
+   The sign
+   ========================================== */
+
+.sign {
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--guide);
+  color: #ffffff;
+}
+
+.signFrame {
+  padding: 18px 20px 22px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 13px;
+}
+
+@media (min-width: 640px) {
+  .signFrame {
+    padding: 22px 28px 26px;
+  }
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 48px;
+  filter: brightness(0) invert(1);
+}
+
+.kicker {
+  margin: 18px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  opacity: 0.88;
+}
+
+.title {
+  margin: 2px 0 0;
+  font-size: clamp(2.25rem, 1.75rem + 2vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  margin: 10px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+/* ==========================================
+   The form
+   ========================================== */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 28px;
+  padding: 0 4px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.input:hover {
+  border-color: var(--muted);
+}
+
+.input:focus-visible {
+  border-color: var(--guide);
+  outline: 3px solid var(--guide);
+  outline-offset: 2px;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--stop-ink);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 2px solid var(--stop-ink);
+  border-radius: 10px;
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.button {
+  height: 52px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--guide);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.button:hover {
+  background: var(--guide-dark);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--guide);
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  background: var(--muted);
+  cursor: progress;
+}
+
+/* ==========================================
+   The way out, for anyone who isn't staff
+   ========================================== */
+
+.away {
+  margin: 32px 0 0;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.awayLink {
+  color: var(--guide);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.awayLink:hover {
+  color: var(--guide-dark);
+}
+
+.awayLink:focus-visible {
+  outline: 3px solid var(--guide);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

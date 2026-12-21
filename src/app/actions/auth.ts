@@ -21,7 +21,7 @@ export async function login(
 
   if (username !== validUsername || password !== validPassword) {
     // Return an error message to display on the login form
-    return { error: 'Invalid username or password.' }
+    return { error: "That username and password don't match. Check both and try again." }
   }
 
   // Credentials are correct — create the session cookie and redirect
