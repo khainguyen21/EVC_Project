@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { type Term, type Tutor, type Day } from "@/types";
 import {
   getUniqueFields,
@@ -10,6 +10,36 @@ import { useCampusNow } from "@/hooks/useCampusNow";
 import { getCampusStatus } from "@/utils/term";
 import { matchesQuery, parseCourseCodes, parseQuery } from "@/utils/courseCodes";
 import { fetchTutors } from "@/utils/fetchTutors";
+import {
+  filtersFromQuery,
+  filtersToQuery,
+  type ScheduleFilters,
+} from "@/utils/filterLinks";
+
+/** How long the filters rest before the address changes, so typing isn't one change per letter. */
+const ADDRESS_DELAY_MS = 300;
+
+// What follows the "?" in the address. The server builds one page for everyone
+// and never sees it, so it is "" there and the first client paint matches.
+const subscribeToNothing = () => () => {};
+const getQuery = () => window.location.search;
+const getServerQuery = () => "";
+
+const scrollToSchedule = () => {
+  setTimeout(() => {
+    const scheduleSection =
+      document.getElementById("last-updated") ||
+      document.getElementById("filter-section");
+    if (scheduleSection) {
+      const yOffset = -20;
+      const y =
+        scheduleSection.getBoundingClientRect().top +
+        window.scrollY +
+        yOffset;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  }, 50);
+};
 
 /**
  * Everything the public schedule page knows, minus how it looks: the tutor
@@ -20,9 +50,11 @@ import { fetchTutors } from "@/utils/fetchTutors";
  */
 export function useSchedule(term: Term | null) {
   const [tutors, setTutors] = useState<Tutor[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [courseFilter, setCourseFilter] = useState("");
-  const [dayFilter, setDayFilter] = useState<Day>("");
+  // Null until the student changes a filter; until then, a shared link's count.
+  const [chosen, setChosen] = useState<ScheduleFilters | null>(null);
+  const query = useSyncExternalStore(subscribeToNothing, getQuery, getServerQuery);
+  const filters = chosen ?? filtersFromQuery(query);
+  const { search: searchQuery, subject: courseFilter, day: dayFilter } = filters;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [filtering, setFiltering] = useState(false);
@@ -35,13 +67,27 @@ export function useSchedule(term: Term | null) {
   // Live "Now" badges only when drop-in tutoring is actually running today.
   const liveNow = campusStatus?.open ? now : undefined;
 
+  // Keep the address in step with the filters, so it can be copied and shared.
+  // Replacing it, not adding to history, keeps Back leaving the page in one go.
+  useEffect(() => {
+    if (!chosen) return;
+    const timer = setTimeout(() => {
+      const { pathname, hash } = window.location;
+      window.history.replaceState(null, "", pathname + filtersToQuery(chosen) + hash);
+    }, ADDRESS_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [chosen]);
+
   // Fetch data on component mount
   useEffect(() => {
+    const fromLink = filtersToQuery(filtersFromQuery(window.location.search)) !== "";
     // A failed load shows the error, never "No tutors found".
     fetchTutors()
       .then((list) => {
         setTutors(list);
         setLoading(false);
+        // From a shared link, go straight to the results it was sent for.
+        if (fromLink) scrollToSchedule();
       })
       .catch((err) => {
         console.error(err);
@@ -169,41 +215,26 @@ export function useSchedule(term: Term | null) {
     ),
   ).size;
 
-  // Functions to handle state updates
-  const scrollToSchedule = () => {
-    setTimeout(() => {
-      const scheduleSection =
-        document.getElementById("last-updated") ||
-        document.getElementById("filter-section");
-      if (scheduleSection) {
-        const yOffset = -20;
-        const y =
-          scheduleSection.getBoundingClientRect().top +
-          window.scrollY +
-          yOffset;
-        window.scrollTo({ top: y, behavior: "smooth" });
-      }
-    }, 50);
-  };
+  // Built on the latest filters, since "Clear filters" changes all three at once.
+  const changeFilters = (change: Partial<ScheduleFilters>) =>
+    setChosen((current) => ({ ...(current ?? filters), ...change }));
 
   // Search and the subject dropdown are two ways to express one filter, so
   // using either clears the other. Combining them would produce empty results
   // ("Chemistry" plus "math 71") that a student has no way to explain.
   const handleSearchChange = (query: string) => {
-    setSearchQuery(query);
-    if (query) setCourseFilter("");
+    changeFilters(query ? { search: query, subject: "" } : { search: query });
   };
 
   const handleCourseChange = (course: string) => {
-    setCourseFilter(course);
-    if (course) setSearchQuery("");
+    changeFilters(course ? { subject: course, search: "" } : { subject: course });
     setFiltering(true);
     setTimeout(() => setFiltering(false), 300);
     scrollToSchedule();
   };
 
   const handleDayChange = (day: Day) => {
-    setDayFilter(day);
+    changeFilters({ day });
     setFiltering(true);
     setTimeout(() => setFiltering(false), 300);
     scrollToSchedule();
