@@ -14,6 +14,7 @@ import {
   type PrintPerson,
   type PrintSection,
 } from "@/utils/printSchedule";
+import { updatedLine } from "@/utils/updatedLine";
 import {
   readContactLine,
   readPrintBuildings,
@@ -67,6 +68,7 @@ const PRINT_CSS = `
 export default function PrintSchedulePage() {
   const [tutors, setTutors] = useState<Tutor[] | null>(null);
   const [term, setTerm] = useState<Pick<Term, "name" | "startDate" | "endDate"> | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [ticked, setTicked] = useState<string[]>([]);
   const [contact, setContact] = useState("");
@@ -79,11 +81,16 @@ export default function PrintSchedulePage() {
       fetch("/api/term")
         .then((res) => (res.ok ? res.json() : { term: null }))
         .catch(() => ({ term: null })),
+      // Same for when the schedule last changed: the sheet leaves that line out.
+      fetch("/api/settings")
+        .then((res) => (res.ok ? res.json() : { scheduleLastUpdated: null }))
+        .catch(() => ({ scheduleLastUpdated: null })),
     ])
-      .then(([{ tutors }, { term }]) => {
+      .then(([{ tutors }, { term }, { scheduleLastUpdated }]) => {
         if (stale) return;
         setTutors(tutors);
         setTerm(term ?? null);
+        setLastUpdated(scheduleLastUpdated ?? null);
         setTicked(readPrintBuildings());
         setContact(readContactLine());
       })
@@ -248,6 +255,7 @@ export default function PrintSchedulePage() {
         >
           <PrintedIntro
             heading={printHeading(termName, chosen)}
+            updated={updatedLine(lastUpdated)}
             dates={termDateRange(term?.startDate, term?.endDate)}
             rooms={campusLocations(chosen)}
           />
@@ -273,10 +281,12 @@ export default function PrintSchedulePage() {
  */
 function PrintedIntro({
   heading,
+  updated,
   dates,
   rooms,
 }: {
   heading: string;
+  updated: string | null;
   dates: { from: PrintedDate; to: PrintedDate } | null;
   rooms: string;
 }) {
@@ -294,6 +304,9 @@ function PrintedIntro({
       >
         {heading} –
       </h1>
+      {updated && (
+        <p style={{ fontSize: "12pt", fontWeight: 700, margin: "2pt 0 4pt" }}>{updated}</p>
+      )}
       <p style={{ color: INTRO_GREEN, fontSize: "14pt", lineHeight: 1.35 }}>
         Students can access our EVC tutoring team during the below drop-in days and times
         {dates && (
