@@ -9,7 +9,7 @@ import { sortSubjectAlphabetically } from "./subjectMapping";
  * professors first, then staff, then student tutors.
  *
  * It reads the public schedule, so professors and staff come from Manage
- * Staff. Decisions are in docs/ROADMAP.md, feature 3.
+ * Staff.
  */
 
 /** One person on the public schedule, as /api/tutors sends them. */
@@ -220,7 +220,7 @@ export function buildPrintSchedule(tutors: PrintTutor[], locations: string[]): P
   });
 }
 
-/** The page title, which follows the buildings ticked (docs/ROADMAP.md, feature 3). */
+/** The page title, which follows the buildings ticked. */
 export function printTitle(term: string | null, locations: string[]): string {
   const ticked = new Set(locations);
   const only = (...rooms: string[]) => ticked.size === rooms.length && rooms.every((r) => ticked.has(r));

@@ -72,7 +72,7 @@ describe("buildingsFor", () => {
     ["Music", "VPA-109/111"],
     ["English", "LE-237"],
     ["Anthropology", "LE-237"],
-  ])("puts %s in %s, as the roadmap's building table does", (subject, building) => {
+  ])("puts %s in %s, the building it belongs to", (subject, building) => {
     expect(buildingsFor(parseCourseCodes(subject))).toEqual([building]);
   });
 });
