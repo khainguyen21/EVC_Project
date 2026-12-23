@@ -106,11 +106,12 @@ describe("describePeople", () => {
       free("Monday", "09:00", "12:00"),
     );
     const justDee = fits.filter((fit) => fit.tutor.name === "Dee");
-    expect(describePeople(fits, true)).toBe("2 people can help");
-    expect(describePeople(justDee, true)).toBe("1 person can help");
-    // No course picked yet, so it can't promise help.
-    expect(describePeople(fits, false)).toBe("2 people are here");
-    expect(describePeople(justDee, false)).toBe("1 person is here");
+    expect(describePeople(fits, "help")).toBe("2 people can help");
+    expect(describePeople(justDee, "help")).toBe("1 person can help");
+    expect(describePeople(fits, "here")).toBe("2 people are here");
+    expect(describePeople(justDee, "here")).toBe("1 person is here");
+    expect(describePeople(fits, "match")).toBe("2 people match");
+    expect(describePeople(justDee, "match")).toBe("1 person matches");
   });
 });
 

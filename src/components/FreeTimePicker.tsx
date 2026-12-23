@@ -58,12 +58,16 @@ const FreeTimePicker = ({ freeTimes, onAdd, onChange, onRemove, onClose }: Props
           <ArrowLeft size={18} aria-hidden="true" />
           {/* Phones show just "Back", so it fits beside the title. */}
           <span>
-            Back<span className={styles.freeBackMore}> to full schedule</span>
+            Back<span className={styles.phoneHidden}> to full schedule</span>
           </span>
         </button>
       </div>
       {freeTimes.map((free, index) => (
-        <div key={index} className={styles.freeRow}>
+        <div
+          key={index}
+          // On wide screens only the first row shows its labels, like a table.
+          className={`${styles.freeRow} ${index > 0 ? styles.freeRowMore : ""}`}
+        >
           <div className={styles.freeDay}>
             <label className={styles.freeLabel} htmlFor={`free-day-${index}`}>
               Day

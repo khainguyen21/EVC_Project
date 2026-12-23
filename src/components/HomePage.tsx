@@ -17,8 +17,8 @@ import { ROOMS } from "@/components/LocationBadge";
 import { useFreeTimes } from "@/hooks/useFreeTimes";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useSchedule } from "@/hooks/useSchedule";
-import { describePeople, matchFreeTime } from "@/utils/freeTimes";
-import { formatTermDate } from "@/utils/term";
+import { describePeople, matchFreeTime, type FitKind } from "@/utils/freeTimes";
+import { formatTermDate, outsideTermNote } from "@/utils/term";
 import styles from "@/components/SchedulePage.module.css";
 
 interface Props {
@@ -62,6 +62,8 @@ const HomePage = ({ term }: Props) => {
   const freeResults = freeMode
     ? freeTimes.map((free) => matchFreeTime(tutorMatches, free))
     : [];
+  const closedNote = outsideTermNote(campusStatus, term);
+  const fitKind: FitKind = closedNote ? "match" : courseLabel ? "help" : "here";
   const allFits = freeResults.flatMap(({ fits }) => fits);
   // On phones the pinned bar covers too much of the list, so it tucks away
   // while scrolling down; the arrow tab below brings it back.
@@ -189,7 +191,7 @@ const HomePage = ({ term }: Props) => {
                 freeText={
                   freeMode
                     ? allFits.length > 0
-                      ? describePeople(allFits, courseLabel !== "")
+                      ? describePeople(allFits, fitKind)
                       : "No matches yet"
                     : null
                 }
@@ -257,6 +259,8 @@ const HomePage = ({ term }: Props) => {
                   <FreeTimeResults
                     results={freeResults}
                     courseLabel={courseLabel}
+                    kind={fitKind}
+                    closedNote={closedNote}
                   />
                 ) : visibleSections.length > 0 ? (
                   visibleSections.map(({ field, tutors: sectionTutors }) => (

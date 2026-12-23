@@ -1143,9 +1143,32 @@ a.plate:hover {
   font-size: 0.9375rem;
 }
 
-/* Keeps "12:00 PM – 2:30 PM" together when the headline wraps. */
-.fitWhen {
-  white-space: nowrap;
+/* Very narrow phones put the free time under the day. */
+.freeSign {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.fitClosed {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--soon-bg);
+}
+
+.fitClosed strong {
+  color: var(--soon-ink);
+}
+
+@media (min-width: 641px) {
+  .freeRowMore .freeLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1154,7 +1177,7 @@ a.plate:hover {
   }
 
   /* Still read by screen readers. */
-  .freeBackMore {
+  .phoneHidden {
     position: absolute;
     width: 1px;
     height: 1px;

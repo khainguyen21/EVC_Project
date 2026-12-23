@@ -1,4 +1,9 @@
-import { describePeople, formatRange, type FreeTimeResult } from "@/utils/freeTimes";
+import {
+  describePeople,
+  formatRange,
+  type FitKind,
+  type FreeTimeResult,
+} from "@/utils/freeTimes";
 import LocationBadge from "./LocationBadge";
 import { TutorName } from "./TutorCard";
 import styles from "./SchedulePage.module.css";
@@ -7,6 +12,9 @@ interface Props {
   results: FreeTimeResult[];
   /** What the student searched or picked, or "" for any course. */
   courseLabel: string;
+  kind: FitKind;
+  /** Set outside the term, when nobody should go yet. */
+  closedNote: { title: string; text: string } | null;
 }
 
 /**
@@ -14,7 +22,7 @@ interface Props {
  * go. The time to go is written out as "Go 1:00 PM – 2:30 PM", so there is
  * nothing to work out from a picture or a color.
  */
-const FreeTimeResults = ({ results, courseLabel }: Props) => {
+const FreeTimeResults = ({ results, courseLabel, kind, closedNote }: Props) => {
   if (results.length === 0) {
     return (
       <p className={styles.freeNone}>Add a time you’re free to see what fits.</p>
@@ -26,14 +34,25 @@ const FreeTimeResults = ({ results, courseLabel }: Props) => {
 
   return results.map(({ free, fits, closest }, index) => (
     <section key={index} className={styles.subject}>
-      <div className={styles.subjectHead}>
+      <div className={`${styles.subjectHead} ${styles.freeSign}`}>
         <h2 className={styles.subjectTitle}>{free.day}</h2>
+        <span className={styles.subjectCount}>
+          <span className={styles.phoneHidden}>You’re free </span>
+          {formatRange(free)}
+        </span>
       </div>
+
+      {/* The banner says this too, but it's out of sight by the time a student
+          reads the list. */}
+      {closedNote && index === 0 && (
+        <p className={styles.fitClosed}>
+          <strong>{closedNote.title}</strong> {closedNote.text}
+        </p>
+      )}
 
       {fits.length === 0 ? (
         <p className={styles.freeNone}>
-          No tutoring{courseLabel && ` for ${courseLabel}`} fits while you’re free,{" "}
-          {formatRange(free)}.{" "}
+          No tutoring{courseLabel && ` for ${courseLabel}`} fits this time.{" "}
           {closest ? (
             <>
               Closest on {free.day}: <strong>{formatRange(closest.shift)}</strong> with{" "}
@@ -46,10 +65,9 @@ const FreeTimeResults = ({ results, courseLabel }: Props) => {
       ) : (
         <>
           <p className={styles.fitSummary}>
-            {describePeople(fits, courseLabel !== "")} while you’re free,{" "}
-            <span className={styles.fitWhen}>{formatRange(free)}</span>
+            {describePeople(fits, kind)}
           </p>
-          {index === firstList && (
+          {index === firstList && (courseLabel === "" || !closedNote) && (
             // 15 minutes is one full session, from the tutoring rules page.
             <p className={styles.fitHint}>
               {courseLabel === "" ? (
@@ -69,7 +87,10 @@ const FreeTimeResults = ({ results, courseLabel }: Props) => {
                 className={styles.tutor}
               >
                 <div className={styles.fitHead}>
-                  <p className={styles.fitTime}>Go {formatRange(shared)}</p>
+                  <p className={styles.fitTime}>
+                    {!closedNote && "Go "}
+                    {formatRange(shared)}
+                  </p>
                   <LocationBadge location={slot.location} />
                 </div>
                 <h3 className={styles.tutorName}>

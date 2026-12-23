@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AdminTerm } from "@/types";
 import { FALL_2026_HOURS } from "./testFixtures";
-import { pickDefaultTerm } from "./term";
+import { getCampusStatus, outsideTermNote, pickDefaultTerm } from "./term";
 
 function term(id: number, extra: Partial<AdminTerm> = {}): AdminTerm {
   return {
@@ -17,6 +17,34 @@ function term(id: number, extra: Partial<AdminTerm> = {}): AdminTerm {
     ...extra,
   };
 }
+
+describe("outsideTermNote", () => {
+  const fall = term(1, {
+    name: "Fall 2026",
+    holidays: [{ id: 1, name: "Labor Day", date: "2026-09-07" }],
+  });
+  const noteOn = (date: string) =>
+    outsideTermNote(getCampusStatus({ day: "Monday", minutes: 600, date }, fall), fall);
+
+  it("says when the hours begin before the term, and that they ended after it", () => {
+    expect(noteOn("2026-08-30")).toEqual({
+      title: "Fall 2026 tutoring hasn’t started yet.",
+      text: "These hours begin August 31st, 2026.",
+    });
+    expect(noteOn("2026-12-13")?.title).toBe("Fall 2026 tutoring has ended.");
+  });
+
+  it("says nothing during the term, its first and last day and holidays included", () => {
+    for (const date of ["2026-08-31", "2026-09-07", "2026-10-15", "2026-12-12"]) {
+      expect(noteOn(date)).toBeNull();
+    }
+  });
+
+  it("says nothing with no term, or before the campus clock is known", () => {
+    expect(outsideTermNote({ open: true }, null)).toBeNull();
+    expect(outsideTermNote(undefined, fall)).toBeNull();
+  });
+});
 
 describe("pickDefaultTerm", () => {
   const today = "2026-11-27";
