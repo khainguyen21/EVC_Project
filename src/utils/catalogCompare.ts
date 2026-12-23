@@ -1,8 +1,8 @@
 /**
  * Compares a new EVC catalog list with the course reader's list
- * (departments.ts), for the yearly catalog update. See "How to update the
- * catalog" in docs/ROADMAP.md, and scripts/compare-catalog.ts, which prints
- * the result.
+ * (departments.ts), for the yearly catalog update. See
+ * docs/update-catalog.md, and scripts/compare-catalog.ts, which prints the
+ * result.
  *
  * The list is the one Khai pasted in December 2026
  * (docs/evc-catalog-2026-2027.md): a heading line per field, like

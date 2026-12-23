@@ -16,7 +16,7 @@ function week(
   return { Monday: monday, Tuesday: midweek, Wednesday: midweek, Thursday: midweek, Friday: friday };
 }
 
-/** The Fall 2026 hours from docs/ROADMAP.md. */
+/** The Fall 2026 hours. */
 export const FALL_2026_HOURS: BuildingHours = {
   "MS-112": week(hours("08:00", "18:00"), hours("08:00", "20:00"), hours("08:00", "17:00")),
   "LE-237": week(hours("09:00", "17:00"), hours("09:00", "17:00"), hours("09:00", "13:00")),

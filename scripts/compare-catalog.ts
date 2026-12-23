@@ -5,7 +5,7 @@
  *   npx ts-node --project prisma/tsconfig.json scripts/compare-catalog.ts docs/evc-catalog-2027-2028.md
  *
  * The list goes in the same format as docs/evc-catalog-2026-2027.md. Steps are
- * in "How to update the catalog" in docs/ROADMAP.md.
+ * in docs/update-catalog.md.
  */
 import { readFileSync } from "fs";
 import { compareCatalog, nothingToChange, parseCatalogList } from "../src/utils/catalogCompare";

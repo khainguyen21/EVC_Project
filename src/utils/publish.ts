@@ -3,8 +3,8 @@
  * public schedule's student tutors. Pure and browser-safe, like utils/planner,
  * so the review screen and the publish step read the same plan.
  *
- * Publish rebuilds every student tutor from this plan (docs/ROADMAP.md,
- * feature 4), so nothing here matches a submission to an existing tutor.
+ * Publish rebuilds every student tutor from this plan, so nothing here
+ * matches a submission to an existing tutor.
  */
 import { WEEKDAYS, toHHMM, type Building, type Weekday } from "./centerHours";
 import { parseCourseCodes, shortenCourseCodes } from "./courseCodes";
