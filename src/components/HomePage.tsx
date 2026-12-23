@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import { ChevronDown, Navigation, SearchX, TriangleAlert } from "lucide-react";
+import { CalendarClock, ChevronDown, Navigation, SearchX, TriangleAlert } from "lucide-react";
 import { type Term } from "@/types";
 import FilterBar from "@/components/FilterBar";
+import FreeTimePicker from "@/components/FreeTimePicker";
+import FreeTimeResults from "@/components/FreeTimeResults";
 import SubjectSection from "@/components/SubjectSection";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -12,9 +14,11 @@ import NetTutorBox from "@/components/NetTutorBox";
 import SignTop from "@/components/SignTop";
 import { overpass } from "@/components/fonts";
 import { ROOMS } from "@/components/LocationBadge";
+import { useFreeTimes } from "@/hooks/useFreeTimes";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useSchedule } from "@/hooks/useSchedule";
-import { formatTermDate } from "@/utils/term";
+import { describePeople, matchFreeTime, type FitKind } from "@/utils/freeTimes";
+import { formatTermDate, outsideTermNote } from "@/utils/term";
 import styles from "@/components/SchedulePage.module.css";
 
 interface Props {
@@ -38,11 +42,29 @@ const HomePage = ({ term }: Props) => {
     trimmedQuery,
     subjects,
     visibleSections,
+    tutorMatches,
     resultCount,
     handleSearchChange,
     handleCourseChange,
     handleDayChange,
   } = useSchedule(term);
+  const {
+    freeMode,
+    freeTimes,
+    openFreeTimes,
+    closeFreeTimes,
+    addFreeTime,
+    changeFreeTimeAt,
+    removeFreeTime,
+  } = useFreeTimes();
+  const openFreeTimesRef = useRef<HTMLButtonElement>(null);
+  const courseLabel = trimmedQuery || courseFilter;
+  const freeResults = freeMode
+    ? freeTimes.map((free) => matchFreeTime(tutorMatches, free))
+    : [];
+  const closedNote = outsideTermNote(campusStatus, term);
+  const fitKind: FitKind = closedNote ? "match" : courseLabel ? "help" : "here";
+  const allFits = freeResults.flatMap(({ fits }) => fits);
   // On phones the pinned bar covers too much of the list, so it tucks away
   // while scrolling down; the arrow tab below brings it back.
   const filterBarRef = useRef<HTMLDivElement>(null);
@@ -166,11 +188,47 @@ const HomePage = ({ term }: Props) => {
                 selectedDay={dayFilter}
                 subjects={subjects}
                 resultCount={resultCount}
+                freeText={
+                  freeMode
+                    ? allFits.length > 0
+                      ? describePeople(allFits, fitKind)
+                      : "No matches yet"
+                    : null
+                }
                 onSearchChange={handleSearchChange}
                 onCourseChange={handleCourseChange}
                 onDayChange={handleDayChange}
               />
             </div>
+
+            {/* After the course, since that's the order students think in, and
+                outside the pinned bar, so the bar stays as small as it was. */}
+            {freeMode ? (
+              <FreeTimePicker
+                freeTimes={freeTimes}
+                onAdd={addFreeTime}
+                onChange={changeFreeTimeAt}
+                onRemove={removeFreeTime}
+                onClose={() => {
+                  closeFreeTimes();
+                  // Once the button is back, return focus to it.
+                  setTimeout(() =>
+                    openFreeTimesRef.current?.focus({ preventScroll: true }),
+                  );
+                }}
+              />
+            ) : (
+              <button
+                ref={openFreeTimesRef}
+                type="button"
+                className={`${styles.freeButton} ${styles.freeOpen}`}
+                // Starts on the day already picked, or else today.
+                onClick={() => openFreeTimes(dayFilter || now?.day)}
+              >
+                <CalendarClock size={18} aria-hidden="true" />
+                Find times that fit my schedule
+              </button>
+            )}
 
             {loading ? (
               <div className={styles.status} role="status">
@@ -196,7 +254,15 @@ const HomePage = ({ term }: Props) => {
                   .filter(Boolean)
                   .join(" ")}
               >
-                {visibleSections.length > 0 ? (
+                {/* A search nobody matches gets the usual message below. */}
+                {freeMode && tutorMatches.length > 0 ? (
+                  <FreeTimeResults
+                    results={freeResults}
+                    courseLabel={courseLabel}
+                    kind={fitKind}
+                    closedNote={closedNote}
+                  />
+                ) : visibleSections.length > 0 ? (
                   visibleSections.map(({ field, tutors: sectionTutors }) => (
                     <SubjectSection
                       key={field}
@@ -218,7 +284,7 @@ const HomePage = ({ term }: Props) => {
                       <strong>
                         {trimmedQuery || courseFilter || "these filters"}
                       </strong>
-                      {dayFilter && (
+                      {dayFilter && !freeMode && (
                         <>
                           {" on "}
                           <strong>{dayFilter}</strong>

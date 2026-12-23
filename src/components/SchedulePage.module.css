@@ -1017,6 +1017,188 @@ a.plate:hover {
 }
 
 /* ==========================================
+   Free times: the button that opens them, the time pickers and the list of
+   what fits
+   ========================================== */
+
+.freeOpen {
+  margin-top: 8px;
+}
+
+.freeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.freeTitle {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.freeLabel {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.freePanel {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Focused only to keep focus in place after a row is removed. */
+.freePanel:focus {
+  outline: none;
+}
+
+.freeRow {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 44px;
+  align-items: end;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.freeRemove,
+.freeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.freeButton {
+  justify-self: start;
+  padding: 2px 14px 0 10px;
+}
+
+.freeRemove:hover,
+.freeButton:hover {
+  background: var(--wash);
+}
+
+.freeNone {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--wash);
+}
+
+/* What was found and what to do next, before any of the details. */
+.fitSummary {
+  margin-top: 16px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.fitHint {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.fitHint strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.fitList {
+  list-style: none;
+}
+
+/* The time to go and the room, on one line. */
+.fitHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.fitTime {
+  color: var(--green-ink);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitDetail {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Very narrow phones put the free time under the day. */
+.freeSign {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.fitClosed {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--soon-bg);
+}
+
+.fitClosed strong {
+  color: var(--soon-ink);
+}
+
+@media (min-width: 641px) {
+  .freeRowMore .freeLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .freeOpen {
+    width: 100%;
+  }
+
+  /* Still read by screen readers. */
+  .phoneHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* The day gets its own line, so the times aren't cut off. */
+  .freeRow {
+    grid-template-columns: 1fr 1fr 44px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .freeDay {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================
    Loading, error and no-results
    ========================================== */
 

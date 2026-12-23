@@ -71,6 +71,31 @@ export function formatTermDate(isoDate: string): string {
 }
 
 /**
+ * What the free times list says when its hours don't apply right now, so it
+ * never sends a student to an empty room. Null while the term is running. A
+ * holiday is only one day of a weekly list, so the banner covers that.
+ */
+export function outsideTermNote(
+  status: CampusStatus | undefined,
+  term: Term | null,
+): { title: string; text: string } | null {
+  if (!term) return null;
+  if (status?.reason === "after-term") {
+    return {
+      title: `${term.name} tutoring has ended.`,
+      text: "These were that semester’s hours.",
+    };
+  }
+  if (status?.reason === "before-term") {
+    return {
+      title: `${term.name} tutoring hasn’t started yet.`,
+      text: `These hours begin ${formatTermDate(term.startDate)}.`,
+    };
+  }
+  return null;
+}
+
+/**
  * The term the admin inbox and shift planner open on: the one William last
  * picked (see rememberedTerm), else the same term the Dashboard checklist
  * opens on (pickChecklistTerm), so a term he just added is where he lands.

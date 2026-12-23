@@ -22,7 +22,7 @@ const HAS_TITLE = /^(professor|prof\.?)\s/i;
  * badge; student tutors keep the plain name. Each plate names the role in
  * words, so the marks need no legend.
  */
-const TutorName = ({ tutor }: { tutor: Tutor }) => {
+export const TutorName = ({ tutor }: { tutor: Tutor }) => {
   if (tutor.type === "professor") {
     return (
       <span className={styles.facultyPlate}>
