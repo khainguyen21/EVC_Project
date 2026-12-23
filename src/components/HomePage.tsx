@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ChevronDown, Navigation, SearchX, TriangleAlert } from "lucide-react";
+import { CalendarClock, ChevronDown, Navigation, SearchX, TriangleAlert } from "lucide-react";
 import { type Term } from "@/types";
 import FilterBar from "@/components/FilterBar";
 import FreeTimePicker from "@/components/FreeTimePicker";
@@ -14,10 +14,10 @@ import NetTutorBox from "@/components/NetTutorBox";
 import SignTop from "@/components/SignTop";
 import { overpass } from "@/components/fonts";
 import { ROOMS } from "@/components/LocationBadge";
-import { useFreeTimes, type ScheduleMode } from "@/hooks/useFreeTimes";
+import { useFreeTimes } from "@/hooks/useFreeTimes";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useSchedule } from "@/hooks/useSchedule";
-import { matchFreeTime, peopleCanHelp } from "@/utils/freeTimes";
+import { describePeople, matchFreeTime } from "@/utils/freeTimes";
 import { formatTermDate } from "@/utils/term";
 import styles from "@/components/SchedulePage.module.css";
 
@@ -25,11 +25,6 @@ interface Props {
   /** Read on the server so the banner dates are in the first paint. */
   term: Term | null;
 }
-
-const MODES: { mode: ScheduleMode; label: string }[] = [
-  { mode: "day", label: "By day" },
-  { mode: "free", label: "When I’m free" },
-];
 
 const HomePage = ({ term }: Props) => {
   const {
@@ -53,9 +48,17 @@ const HomePage = ({ term }: Props) => {
     handleCourseChange,
     handleDayChange,
   } = useSchedule(term);
-  const { mode, freeTimes, changeMode, addFreeTime, changeFreeTimeAt, removeFreeTime } =
-    useFreeTimes();
-  const freeMode = mode === "free";
+  const {
+    freeMode,
+    freeTimes,
+    openFreeTimes,
+    closeFreeTimes,
+    addFreeTime,
+    changeFreeTimeAt,
+    removeFreeTime,
+  } = useFreeTimes();
+  const openFreeTimesRef = useRef<HTMLButtonElement>(null);
+  const courseLabel = trimmedQuery || courseFilter;
   const freeResults = freeMode
     ? freeTimes.map((free) => matchFreeTime(tutorMatches, free))
     : [];
@@ -149,29 +152,6 @@ const HomePage = ({ term }: Props) => {
               </p>
             )}
 
-            {/* Outside the pinned bar, so the bar stays as small as it was. */}
-            <div className={styles.modeRow}>
-              <span id="mode-label" className={styles.modeLabel}>
-                Show tutoring
-              </span>
-              <div className={styles.days} role="group" aria-labelledby="mode-label">
-                {MODES.map((option) => (
-                  <button
-                    key={option.mode}
-                    type="button"
-                    className={[styles.day, mode === option.mode && styles.dayActive]
-                      .filter(Boolean)
-                      .join(" ")}
-                    // Free times start on the day already picked, or else today.
-                    onClick={() => changeMode(option.mode, dayFilter || now?.day)}
-                    aria-pressed={mode === option.mode}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div ref={filterAnchorRef} aria-hidden="true" />
             {/* Phones: once the bar tucks away, this pull tab brings it back.
                 Scrolling up on its own no longer does. */}
@@ -209,7 +189,7 @@ const HomePage = ({ term }: Props) => {
                 freeText={
                   freeMode
                     ? allFits.length > 0
-                      ? peopleCanHelp(allFits)
+                      ? describePeople(allFits, courseLabel !== "")
                       : "No matches yet"
                     : null
                 }
@@ -219,13 +199,33 @@ const HomePage = ({ term }: Props) => {
               />
             </div>
 
-            {freeMode && (
+            {/* After the course, since that's the order students think in, and
+                outside the pinned bar, so the bar stays as small as it was. */}
+            {freeMode ? (
               <FreeTimePicker
                 freeTimes={freeTimes}
                 onAdd={addFreeTime}
                 onChange={changeFreeTimeAt}
                 onRemove={removeFreeTime}
+                onClose={() => {
+                  closeFreeTimes();
+                  // Once the button is back, return focus to it.
+                  setTimeout(() =>
+                    openFreeTimesRef.current?.focus({ preventScroll: true }),
+                  );
+                }}
               />
+            ) : (
+              <button
+                ref={openFreeTimesRef}
+                type="button"
+                className={`${styles.freeButton} ${styles.freeOpen}`}
+                // Starts on the day already picked, or else today.
+                onClick={() => openFreeTimes(dayFilter || now?.day)}
+              >
+                <CalendarClock size={18} aria-hidden="true" />
+                Find times that fit my schedule
+              </button>
             )}
 
             {loading ? (
@@ -256,7 +256,7 @@ const HomePage = ({ term }: Props) => {
                 {freeMode && tutorMatches.length > 0 ? (
                   <FreeTimeResults
                     results={freeResults}
-                    courseLabel={trimmedQuery || courseFilter}
+                    courseLabel={courseLabel}
                   />
                 ) : visibleSections.length > 0 ? (
                   visibleSections.map(({ field, tutors: sectionTutors }) => (

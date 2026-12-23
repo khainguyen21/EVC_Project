@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { Plus, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowLeft, Plus, X } from "lucide-react";
 import { WEEKDAYS, type Weekday } from "@/utils/centerHours";
 import {
   MAX_FREE_TIMES,
@@ -19,6 +19,7 @@ interface Props {
   onAdd: () => void;
   onChange: (index: number, change: Partial<FreeTime>) => void;
   onRemove: (index: number) => void;
+  onClose: () => void;
 }
 
 /** Every half hour from `from` to `to`, as dropdown options. */
@@ -35,8 +36,11 @@ const timeOptions = (from: number, to: number) => {
 };
 
 /** One row per time the student is free: the day, from and until. */
-const FreeTimePicker = ({ freeTimes, onAdd, onChange, onRemove }: Props) => {
+const FreeTimePicker = ({ freeTimes, onAdd, onChange, onRemove, onClose }: Props) => {
   const panelRef = useRef<HTMLDivElement>(null);
+
+  // The button that opened this is gone, so pick up its focus.
+  useEffect(() => panelRef.current?.focus({ preventScroll: true }), []);
 
   return (
     <div
@@ -44,8 +48,20 @@ const FreeTimePicker = ({ freeTimes, onAdd, onChange, onRemove }: Props) => {
       tabIndex={-1}
       className={styles.freePanel}
       role="group"
-      aria-label="Times you're free"
+      aria-labelledby="free-times-title"
     >
+      <div className={styles.freeHead}>
+        <h2 id="free-times-title" className={styles.freeTitle}>
+          When are you free?
+        </h2>
+        <button type="button" className={styles.freeButton} onClick={onClose}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          {/* Phones show just "Back", so it fits beside the title. */}
+          <span>
+            Back<span className={styles.freeBackMore}> to full schedule</span>
+          </span>
+        </button>
+      </div>
       {freeTimes.map((free, index) => (
         <div key={index} className={styles.freeRow}>
           <div className={styles.freeDay}>
@@ -106,7 +122,7 @@ const FreeTimePicker = ({ freeTimes, onAdd, onChange, onRemove }: Props) => {
         </div>
       ))}
       {freeTimes.length < MAX_FREE_TIMES && (
-        <button type="button" className={styles.freeAdd} onClick={onAdd}>
+        <button type="button" className={styles.freeButton} onClick={onAdd}>
           <Plus size={18} aria-hidden="true" />
           {freeTimes.length === 0 ? "Add a time you’re free" : "Add another time"}
         </button>

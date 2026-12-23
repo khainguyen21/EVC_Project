@@ -3,11 +3,11 @@ import type { Day, Tutor } from "@/types";
 import { hhmmToMinutes, type Weekday } from "./centerHours";
 import {
   changeFreeTime,
+  describePeople,
   firstFreeTime,
   formatRange,
   matchFreeTime,
   nextFreeTime,
-  peopleCanHelp,
   type FreeTime,
   type TutorMatch,
 } from "./freeTimes";
@@ -96,7 +96,7 @@ describe("matchFreeTime", () => {
   });
 });
 
-describe("peopleCanHelp", () => {
+describe("describePeople", () => {
   it("counts a tutor with two shifts once", () => {
     const { fits } = matchFreeTime(
       [
@@ -105,8 +105,12 @@ describe("peopleCanHelp", () => {
       ],
       free("Monday", "09:00", "12:00"),
     );
-    expect(peopleCanHelp(fits)).toBe("2 people can help");
-    expect(peopleCanHelp(fits.filter((fit) => fit.tutor.name === "Dee"))).toBe("1 person can help");
+    const justDee = fits.filter((fit) => fit.tutor.name === "Dee");
+    expect(describePeople(fits, true)).toBe("2 people can help");
+    expect(describePeople(justDee, true)).toBe("1 person can help");
+    // No course picked yet, so it can't promise help.
+    expect(describePeople(fits, false)).toBe("2 people are here");
+    expect(describePeople(justDee, false)).toBe("1 person is here");
   });
 });
 

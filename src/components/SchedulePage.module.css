@@ -1021,27 +1021,34 @@ a.plate:hover {
 }
 
 /* ==========================================
-   "When I'm free": the switch, the time pickers and the list of what fits
+   Free times: the button that opens them, the time pickers and the list of
+   what fits
    ========================================== */
 
-.modeRow {
+.freeOpen {
+  margin-top: 8px;
+}
+
+.freeHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
-  margin-top: 16px;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 
-.modeLabel,
-.freeLabel {
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+.freeTitle {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
 .freeLabel {
   display: block;
   margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .freePanel {
@@ -1064,7 +1071,7 @@ a.plate:hover {
 }
 
 .freeRemove,
-.freeAdd {
+.freeButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1079,13 +1086,13 @@ a.plate:hover {
   cursor: pointer;
 }
 
-.freeAdd {
+.freeButton {
   justify-self: start;
   padding: 2px 14px 0 10px;
 }
 
 .freeRemove:hover,
-.freeAdd:hover {
+.freeButton:hover {
   background: var(--wash);
 }
 
@@ -1203,9 +1210,18 @@ a.plate:hover {
 }
 
 @media (max-width: 640px) {
-  .modeRow .days {
-    width: auto;
-    flex: 1 1 220px;
+  .freeOpen {
+    width: 100%;
+  }
+
+  /* Still read by screen readers. */
+  .freeBackMore {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   /* The day gets its own line, so the times aren't cut off. */

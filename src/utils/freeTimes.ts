@@ -86,12 +86,15 @@ export function matchFreeTime(matches: TutorMatch[], free: FreeTime): FreeTimeRe
 }
 
 /**
- * "7 people can help". Counts people, not shifts, since one tutor can fit
- * twice; and says people because professors and staff are in the list too.
+ * "7 people can help", or "7 people are here" until a course is picked: someone
+ * who only teaches Biology can't help a Chemistry student. Counts people, not
+ * shifts, since one tutor can fit twice; and says people because professors
+ * and staff are in the list too.
  */
-export function peopleCanHelp(fits: Fit[]): string {
+export function describePeople(fits: Fit[], coursePicked: boolean): string {
   const people = new Set(fits.map(({ tutor }) => tutor.id ?? tutor.name)).size;
-  return `${people} ${people === 1 ? "person" : "people"} can help`;
+  if (people === 1) return coursePicked ? "1 person can help" : "1 person is here";
+  return `${people} people ${coursePicked ? "can help" : "are here"}`;
 }
 
 /** Applies one picker's change, moving the end when it would land before the start. */

@@ -8,22 +8,21 @@ import {
   type FreeTime,
 } from "@/utils/freeTimes";
 
-/** "day" is the normal schedule; "free" lists only what fits the student's free times. */
-export type ScheduleMode = "day" | "free";
-
-/** The "When I'm free" switch and the free times the student has entered. */
+/** Whether the page lists only what fits the student's free times, and those times. */
 export function useFreeTimes() {
-  const [mode, setMode] = useState<ScheduleMode>("day");
-  // Null until the switch is first used, which is when we know the day to start on.
+  const [freeMode, setFreeMode] = useState(false);
+  // Null until first opened, which is when we know the day to start on. Kept
+  // when closed, so coming back doesn't mean typing them again.
   const [freeTimes, setFreeTimes] = useState<FreeTime[] | null>(null);
 
   return {
-    mode,
+    freeMode,
     freeTimes: freeTimes ?? [],
-    changeMode: (next: ScheduleMode, startDay: string | undefined) => {
-      setMode(next);
-      if (next === "free") setFreeTimes((times) => times ?? [firstFreeTime(startDay)]);
+    openFreeTimes: (startDay: string | undefined) => {
+      setFreeMode(true);
+      setFreeTimes((times) => times ?? [firstFreeTime(startDay)]);
     },
+    closeFreeTimes: () => setFreeMode(false),
     addFreeTime: () =>
       setFreeTimes((times) => [...(times ?? []), nextFreeTime(times ?? [])]),
     changeFreeTimeAt: (index: number, change: Partial<FreeTime>) =>

@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import {
+  describePeople,
   formatMinutes,
   formatRange,
-  peopleCanHelp,
   type Fit,
   type FreeTimeResult,
 } from "@/utils/freeTimes";
@@ -94,14 +94,15 @@ const FreeTimeResults = ({ results, courseLabel }: Props) => {
           </p>
         ) : (
           <>
-            <p className={styles.fitSummary}>{peopleCanHelp(fits)} while you’re free</p>
+            <p className={styles.fitSummary}>{describePeople(fits, courseLabel !== "")} while you’re free</p>
             {/* Points at the time by place as well as color, for anyone who
                 can't see the green. The 15 minutes is one full session, from
                 the tutoring rules page. */}
             {index === firstList && (
               <p className={styles.fitHint}>
-                Go during the green time above each name, and arrive at least 15
-                minutes before it ends. No appointment needed.
+                {courseLabel === ""
+                  ? "Pick your course above to see who can help you."
+                  : "Go during the green time above each name, and arrive at least 15 minutes before it ends. No appointment needed."}
               </p>
             )}
             <div className={`${styles.fit} ${styles.fitYou}`}>
