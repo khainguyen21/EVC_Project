@@ -10,6 +10,8 @@ interface Props {
   subjects: string[];
   /** Distinct tutors currently shown, echoed back so students get feedback. */
   resultCount: number;
+  /** What "When I'm free" found, e.g. "7 people can help", or null in the normal mode. */
+  freeText: string | null;
   onSearchChange: (query: string) => void;
   onCourseChange: (course: string) => void;
   onDayChange: (day: Day) => void;
@@ -23,18 +25,29 @@ const FilterBar = ({
   selectedDay,
   subjects,
   resultCount,
+  freeText,
   onSearchChange,
   onCourseChange,
   onDayChange,
 }: Props) => {
   const trimmedQuery = searchQuery.trim();
+  // In "When I'm free" mode the free times pick the day, so the day buttons
+  // hide and don't count as a filter.
+  const freeMode = freeText !== null;
   const hasFilters =
-    trimmedQuery !== "" || selectedCourse !== "" || selectedDay !== "";
+    trimmedQuery !== "" ||
+    selectedCourse !== "" ||
+    (selectedDay !== "" && !freeMode);
+  const countText =
+    freeText ??
+    (resultCount === 0
+      ? "No tutors match"
+      : `${resultCount} tutor${resultCount === 1 ? "" : "s"}`);
 
   const handleClearAll = () => {
     onSearchChange("");
     onCourseChange("");
-    onDayChange("");
+    if (!freeMode) onDayChange("");
   };
 
   return (
@@ -112,60 +125,62 @@ const FilterBar = ({
         </div>
       </div>
 
-      <div className={`${styles.filterGroup} ${styles.filterGroupDays}`}>
-        <span className={styles.filterLabel} id="day-filter-label">
-          When are you coming to campus?
-        </span>
-        <div
-          className={styles.days}
-          role="group"
-          aria-labelledby="day-filter-label"
-        >
-          {DAYS.map((day) => (
-            <button
-              key={day}
-              type="button"
-              className={[styles.day, selectedDay === day && styles.dayActive]
-                .filter(Boolean)
-                .join(" ")}
-              onClick={() => onDayChange(day as Day)}
-              aria-pressed={selectedDay === day}
-              // Shown text shortens on phones; the name stays full for
-              // screen readers either way.
-              aria-label={day === "" ? "Any day" : day}
-            >
-              <span className={styles.dayFull}>
-                {day === "" ? "Any day" : day}
-              </span>
-              <span className={styles.dayShort}>
-                {day === "" ? "Any" : day.slice(0, 3)}
-              </span>
-            </button>
-          ))}
+      {!freeMode && (
+        <div className={`${styles.filterGroup} ${styles.filterGroupDays}`}>
+          <span className={styles.filterLabel} id="day-filter-label">
+            When are you coming to campus?
+          </span>
+          <div
+            className={styles.days}
+            role="group"
+            aria-labelledby="day-filter-label"
+          >
+            {DAYS.map((day) => (
+              <button
+                key={day}
+                type="button"
+                className={[styles.day, selectedDay === day && styles.dayActive]
+                  .filter(Boolean)
+                  .join(" ")}
+                onClick={() => onDayChange(day as Day)}
+                aria-pressed={selectedDay === day}
+                // Shown text shortens on phones; the name stays full for
+                // screen readers either way.
+                aria-label={day === "" ? "Any day" : day}
+              >
+                <span className={styles.dayFull}>
+                  {day === "" ? "Any day" : day}
+                </span>
+                <span className={styles.dayShort}>
+                  {day === "" ? "Any" : day.slice(0, 3)}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      {hasFilters && (
+      {(hasFilters || freeMode) && (
         <div className={styles.filterFooter}>
           <span className={styles.count} aria-live="polite">
-            {resultCount === 0
-              ? "No tutors match"
-              : `${resultCount} tutor${resultCount === 1 ? "" : "s"}`}
+            {countText}
             {/* Dropped on desktop, where the query sits right beside it. */}
-            {trimmedQuery !== "" && (
+            {trimmedQuery !== "" && !freeMode && (
               <span className={styles.countQuery}>
                 {` for “${trimmedQuery}”`}
               </span>
             )}
           </span>
-          <button
-            type="button"
-            onClick={handleClearAll}
-            className={styles.clear}
-            aria-label="Clear all filters"
-          >
-            Clear filters
-          </button>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={handleClearAll}
+              className={styles.clear}
+              aria-label="Clear all filters"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       )}
     </section>

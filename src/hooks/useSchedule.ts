@@ -10,6 +10,7 @@ import { useCampusNow } from "@/hooks/useCampusNow";
 import { getCampusStatus } from "@/utils/term";
 import { matchesQuery, parseCourseCodes, parseQuery } from "@/utils/courseCodes";
 import { fetchTutors } from "@/utils/fetchTutors";
+import type { TutorMatch } from "@/utils/freeTimes";
 import {
   filtersFromQuery,
   filtersToQuery,
@@ -192,21 +193,35 @@ export function useSchedule(term: Term | null) {
     );
   };
 
+  // Sections left after the search or subject, on any day.
+  const matchingSections = sortedFieldsToShow.map((field) => ({
+    field,
+    tutors: groupedByField[field].filter((tutor) => tutorMatchesInField(tutor, field)),
+  }));
+
   // Sections left after every active filter; empty ones are dropped entirely.
-  const visibleSections = sortedFieldsToShow
-    .map((field) => {
-      let list = groupedByField[field];
-      if (dayFilter) {
-        list = list.filter((tutor) =>
-          tutor.schedule.some((slot) => slot.day === dayFilter),
-        );
-      }
-      if (trimmedQuery) {
-        list = list.filter((tutor) => tutorMatchesInField(tutor, field));
-      }
-      return { field, tutors: list };
-    })
+  const visibleSections = matchingSections
+    .map(({ field, tutors: list }) => ({
+      field,
+      tutors: dayFilter
+        ? list.filter((tutor) => tutor.schedule.some((slot) => slot.day === dayFilter))
+        : list,
+    }))
     .filter((section) => section.tutors.length > 0);
+
+  // For "When I'm free": each matching tutor once, whatever the day filter
+  // says, with the courses from every section they matched in.
+  const matchesByTutor = new Map<number | string, TutorMatch>();
+  for (const { field, tutors: list } of matchingSections) {
+    for (const tutor of list) {
+      const key = tutor.id ?? tutor.name;
+      const match = matchesByTutor.get(key) ?? { tutor, courses: [] };
+      match.courses.push(
+        ...tutor.subjects.filter((s) => s.field === field).map((s) => s.name),
+      );
+      matchesByTutor.set(key, match);
+    }
+  }
 
   // Counted per person, not per card: one tutor can appear in several fields.
   const resultCount = new Set(
@@ -255,6 +270,7 @@ export function useSchedule(term: Term | null) {
     trimmedQuery,
     subjects: sortSubjectAlphabetically(Object.keys(groupedByField)),
     visibleSections,
+    tutorMatches: [...matchesByTutor.values()],
     resultCount,
     handleSearchChange,
     handleCourseChange,
