@@ -30,6 +30,10 @@ model Tutor {
   // Manage Staff. Publish rebuilds student tutors from the planner, so its
   // review screen names any changed since the last publish.
   editedOnManageStaffAt DateTime?
+  // Private: finds this tutor's shifts from the ID they type on the day-off
+  // form. Publish copies it from their submission; Manage Staff can set it for
+  // a tutor typed in by hand. Never return it from a public route.
+  studentId             String?
 }
 
 model Subject {
@@ -58,6 +62,26 @@ model SiteSettings {
   // /api/settings. Null until he sets them.
   usualHoursMin       Float?
   usualHoursMax       Float?
+  // The key in the day-off link William sends tutors. Null while it's off.
+  // Admin only, like the usual hours.
+  dayOffCode          String?
+}
+
+// The part of one shift a tutor will miss. Kept by student ID rather than by
+// tutor row, because Publish deletes and rebuilds the student tutors.
+model DayOff {
+  id         Int      @id @default(autoincrement())
+  studentId  String
+  name       String // as it was when they sent it, for the admin list
+  date       DateTime @db.Date
+  shiftStart Int // when the shift begins, so one shift can't be sent twice
+  start      Int // minutes after midnight, so 1 pm is 780
+  end        Int
+  location   String // e.g. "MS-112"
+  createdAt  DateTime @default(now())
+
+  @@unique([studentId, date, shiftStart])
+  @@index([date])
 }
 
 // An academic term. The active one drives the homepage banner and decides

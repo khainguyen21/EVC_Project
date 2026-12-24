@@ -29,10 +29,12 @@ vi.mock("@/lib/client", () => {
 });
 
 import {
+  MAX_ID_TRIES,
   MAX_LOGIN_TRIES,
   allowLoginAttempt,
   allowSubmissionAttempt,
   clearLoginAttempts,
+  limitIdGuesses,
 } from "./rateLimit";
 
 const from = (ip: string) => new Headers({ "x-forwarded-for": ip });
@@ -95,5 +97,31 @@ describe("allowLoginAttempt", () => {
   it("never stores the address itself", async () => {
     await tries(1, "203.0.113.7");
     expect(JSON.stringify(table.rows)).not.toContain("203.0.113.7");
+  });
+});
+
+describe("limitIdGuesses", () => {
+  const wrong = () => limitIdGuesses(from("1.1.1.1"), async () => null);
+  const right = () => limitIdGuesses(from("1.1.1.1"), async () => "Maria");
+
+  it("never limits IDs that match", async () => {
+    for (let i = 0; i < 100; i++) expect(await right()).toEqual({ allowed: true, found: "Maria" });
+  });
+
+  it("stops after 20 that don't, without looking the next one up", async () => {
+    for (let i = 0; i < MAX_ID_TRIES; i++) expect((await wrong()).allowed).toBe(true);
+    let looked = false;
+    const result = await limitIdGuesses(from("1.1.1.1"), async () => (looked = true));
+    expect(result).toEqual({ allowed: false });
+    expect(looked).toBe(false);
+  });
+
+  it("doesn't let one real ID reset the count and keep the guessing going", async () => {
+    let checked = 0;
+    for (let i = 0; i < 100; i++) {
+      if ((await wrong()).allowed) checked++;
+      await right();
+    }
+    expect(checked).toBe(MAX_ID_TRIES);
   });
 });

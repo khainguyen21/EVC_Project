@@ -1,4 +1,5 @@
 import type { BuildingHours } from "@/utils/centerHours";
+import type { DayOff } from "@/utils/isOffNow";
 
 export type Location = string;
 
@@ -21,7 +22,9 @@ export interface Tutor {
     subjects: { name: string, field: string }[],
     fields?: string[],
     schedule: ScheduleEntry[], 
-    type?: 'professor' | 'staff' | 'tutor'
+    type?: 'professor' | 'staff' | 'tutor',
+    // Only the next seven days, from the public API.
+    daysOff?: DayOff[]
 }
 
 export interface ScheduleData {

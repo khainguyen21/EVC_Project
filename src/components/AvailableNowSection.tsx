@@ -3,6 +3,7 @@
 import type { Term, Tutor } from "@/types";
 import type { CampusNow, TutorAvailability } from "@/utils/availability";
 import { getTutorAvailability, toMinutes } from "@/utils/availability";
+import { helpEnds } from "@/utils/daysOff";
 import { formatTermDate, type CampusStatus } from "@/utils/term";
 import LocationBadge from "./LocationBadge";
 import TutorCard from "./TutorCard";
@@ -122,7 +123,7 @@ const AvailableNowSection = ({ tutors, now, term, status }: Props) => {
                 .join(" ")}
             >
               {status === "now"
-                ? `Available now until ${slot.endTime}`
+                ? `Available now until ${helpEnds(slot, tutor.daysOff, now)}`
                 : `Starts at ${slot.startTime}`}
               {" in "}
               <LocationBadge location={slot.location} />

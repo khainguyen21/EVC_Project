@@ -19,6 +19,8 @@ export interface PublishSubmission {
   status: SubmissionStatus;
   subjectsRaw: string;
   availabilityChanged: boolean;
+  /** Carried onto the public tutor's record, which never leaves the server. */
+  studentId?: string | null;
 }
 
 /**
@@ -29,6 +31,8 @@ export type PublicTutorRow = {
   name: string;
   subjects: { name: string; field: string }[];
   schedules: { day: Weekday; start: string; end: string; location: Building }[];
+  /** Private. Missing on publishes from before days off existed. */
+  studentId?: string | null;
 };
 
 /** A tutor the review screen names. */
@@ -160,6 +164,7 @@ export function planPublish(submissions: PublishSubmission[], shifts: Shift[]): 
         end: toHHMM(s.end),
         location: s.building,
       })),
+      ...(submission.studentId ? { studentId: submission.studentId } : {}),
     });
   }
   return { tutors, noShifts, needsReview, availabilityChanged };

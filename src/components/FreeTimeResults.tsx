@@ -4,6 +4,7 @@ import {
   type FitKind,
   type FreeTimeResult,
 } from "@/utils/freeTimes";
+import { dayOffNote } from "@/utils/daysOff";
 import LocationBadge from "./LocationBadge";
 import { TutorName } from "./TutorCard";
 import styles from "./SchedulePage.module.css";
@@ -97,6 +98,9 @@ const FreeTimeResults = ({ results, courseLabel, kind, closedNote }: Props) => {
                   <TutorName tutor={tutor} />
                 </h3>
                 <p className={styles.tutorCourses}>{courses.join(", ")}</p>
+                {dayOffNote(slot, tutor.daysOff) && (
+                  <p className={styles.offNote}>{dayOffNote(slot, tutor.daysOff)}</p>
+                )}
                 {/* Only when it adds something: the same hours twice is noise. */}
                 {(shift.start !== shared.start || shift.end !== shared.end) && (
                   <p className={styles.fitDetail}>Full shift: {formatRange(shift)}</p>

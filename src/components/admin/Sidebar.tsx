@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Users,
   CalendarDays,
+  CalendarX2,
   ArrowLeft,
   Inbox,
   LayoutGrid,
@@ -93,6 +94,12 @@ export default function Sidebar() {
     {
       label: "Anytime",
       items: [
+        {
+          name: "Days Off",
+          hint: "Who's off, link for tutors",
+          href: "/admin/days-off",
+          icon: CalendarX2,
+        },
         {
           name: "Manage Staff",
           hint: "Fix a tutor, add staff",

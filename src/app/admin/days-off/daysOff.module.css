@@ -1,0 +1,118 @@
+/* Colors and buttons are the Dashboard's (AdminDashboard.module.css). */
+
+.title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.lede {
+  max-width: 40em;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+
+.panel {
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 2px solid var(--rule);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.heading {
+  margin-bottom: 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.link {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--now-bg);
+  color: var(--green-ink);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.day + .day {
+  margin-top: 18px;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.today {
+  padding: 2px 8px 0;
+  border-radius: 6px;
+  background: var(--soon-bg);
+  color: var(--soon-ink);
+  font-size: 0.8125rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1.2fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--stop-bg);
+  color: var(--stop-ink);
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+  }
+}

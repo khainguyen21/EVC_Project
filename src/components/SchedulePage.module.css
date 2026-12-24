@@ -964,6 +964,14 @@ a.plate:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* Amber, like "starting soon": check this before you walk over. */
+.offNote {
+  display: block;
+  color: var(--soon-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
 .slotDimmed {
   opacity: 0.38;
 }

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/client";
 import { z } from "zod";
 import { touchScheduleTimestamp } from "@/lib/touchSettings";
 import { requireAdmin } from "@/lib/session";
+import { publicDaysOff } from "@/lib/daysOff";
 import { formatTime } from "@/utils/formatTime";
 import { sortSchedules } from "@/utils/sortSchedules";
 
@@ -13,15 +14,19 @@ const createTutorSchema = z.object({
 
 export async function GET() {
   try {
-    const tutors = await prisma.tutor.findMany({
-      include: {
-        subjects: true,
-        schedules: true,
-      },
-      orderBy: { name: "asc" },
-    });
+    const [tutors, daysOff] = await Promise.all([
+      prisma.tutor.findMany({
+        include: {
+          subjects: true,
+          schedules: true,
+        },
+        orderBy: { name: "asc" },
+      }),
+      publicDaysOff(),
+    ]);
 
-    // Transform DB shape → the shape page.tsx already expects
+    // Transform DB shape → the shape page.tsx already expects. Every field is
+    // named on purpose: anyone can read this, so the student ID must stay out.
     const formatted = tutors.map((tutor) => ({
       id: tutor.id,
       name: tutor.name,
@@ -36,6 +41,7 @@ export async function GET() {
         end: s.end,
         location: s.location,
       })),
+      daysOff: (tutor.studentId && daysOff.get(tutor.studentId)) || [],
     }));
 
     return NextResponse.json({ tutors: formatted });

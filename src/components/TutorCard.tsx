@@ -2,6 +2,8 @@ import { GraduationCap, IdCard } from "lucide-react";
 import type { Tutor, Day } from "@/types";
 import type { CampusNow } from "@/utils/availability";
 import { getSlotStatus } from "@/utils/availability";
+import { dayOffNote } from "@/utils/daysOff";
+import { isOffNow } from "@/utils/isOffNow";
 import LocationBadge from "./LocationBadge";
 import styles from "./SchedulePage.module.css";
 
@@ -66,7 +68,9 @@ const TutorCard = ({ tutor, displaySubjects, selectedDay, now }: Props) => {
           const isDimmed = selectedDay && slot.day !== selectedDay;
           const status = now ? getSlotStatus(slot, now) : null;
           // A dimmed row (filtered to another day) must not also glow "Now"
-          const isActive = status === "now" && !isDimmed;
+          const isActive =
+            status === "now" && !isDimmed && !isOffNow(tutor.daysOff ?? [], now!);
+          const offNote = dayOffNote(slot, tutor.daysOff);
           return (
             <li
               key={index}
@@ -89,6 +93,7 @@ const TutorCard = ({ tutor, displaySubjects, selectedDay, now }: Props) => {
               </span>
               <span className={styles.slotTime}>
                 {slot.startTime} – {slot.endTime}
+                {offNote && <span className={styles.offNote}>{offNote}</span>}
               </span>
               <LocationBadge location={slot.location} />
             </li>

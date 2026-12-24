@@ -7,6 +7,10 @@ import { describe, expect, it } from "vitest";
 // this list only if it's safe for anyone on the internet to call.
 const PUBLIC = [
   "POST availability", // the tutor form; the code in the link is the gate
+  // The day-off form; the code in the link and a student ID are the gate.
+  "POST days-off",
+  "POST days-off/cancel",
+  "POST days-off/lookup",
   "GET settings",
   "GET term",
   "GET tutors",

@@ -4,6 +4,8 @@ vi.mock("server-only", () => ({}));
 
 import {
   mailSettings,
+  sendDayOffAlert,
+  sendDayOffReceipt,
   sendSubmissionAlert,
   sendSubmissionReceipt,
   type MailTransport,
@@ -185,5 +187,38 @@ describe("sendSubmissionReceipt", () => {
     const logged = JSON.stringify(info.mock.calls);
     expect(logged).toContain("[tutor receipt] Sent: We got your Spring 2027");
     expect(logged).not.toContain("sam@example.com");
+  });
+});
+
+describe("day off emails", () => {
+  const notice = {
+    name: "Sam Tutor",
+    email: "sam@example.com",
+    items: [{ date: "2027-03-04", start: 780, end: 960, location: "MS-112" }],
+    today: "2027-03-01",
+    cancelled: false,
+  };
+
+  it("go to the alert address, or to DAY_OFF_EMAIL when it's set", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const first = fakeTransport();
+    await sendDayOffAlert(notice, env, first.transport);
+    expect(first.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "boss@example.edu", replyTo: "sam@example.com" }),
+    );
+    const second = fakeTransport();
+    await sendDayOffAlert(notice, { ...env, DAY_OFF_EMAIL: "a@example.edu, b@example.edu" }, second.transport);
+    expect(second.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "a@example.edu, b@example.edu" }),
+    );
+  });
+
+  it("the tutor's copy replies to William", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const { transport, sendMail } = fakeTransport();
+    await sendDayOffReceipt(notice, "sam@example.com", "abc", env, transport);
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "sam@example.com", replyTo: "boss@example.edu" }),
+    );
   });
 });
