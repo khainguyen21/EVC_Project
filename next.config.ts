@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Don't tell visitors which framework runs the site.
   poweredByHeader: false,
+  // Next 16.5 otherwise writes an AGENTS.md into the project on every run.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
