@@ -18,6 +18,10 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Returns the whole record, so it's for the admin page only. Students get
+    // the public fields from /api/tutors.
+    const unauthorized = await requireAdmin()
+    if (unauthorized) return unauthorized
     const { id: idStr } = await params;
     const id = parseInt(idStr);
     if (isNaN(id)) return NextResponse.json({ error: 'Invalid ID' }, { status: 400 })

@@ -296,7 +296,7 @@ describe("toSubmissionData / toResubmissionData", () => {
 });
 
 describe("isSchoolEmail", () => {
-  it.each(["hong8957@stu.evc.edu", "A.B@STU.EVC.EDU", "  x@stu.evc.edu  "])(
+  it.each(["student1234@stu.evc.edu", "A.B@STU.EVC.EDU", "  x@stu.evc.edu  "])(
     "flags EVC student email: %s",
     (email) => expect(isSchoolEmail(email)).toBe(true),
   );
