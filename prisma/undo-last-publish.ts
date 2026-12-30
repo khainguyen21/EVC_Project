@@ -25,6 +25,7 @@ type Row = {
   name: string
   subjects: { name: string; field: string }[]
   schedules: { day: string; start: string; end: string; location: string }[]
+  studentId?: string | null
 }
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL })
@@ -131,7 +132,7 @@ async function apply(publicationId: number, termId: number) {
     const removed = await tx.tutor.deleteMany({ where: { type: 'tutor' } })
 
     const created = await tx.tutor.createManyAndReturn({
-      data: restore.map((t) => ({ name: t.name, type: 'tutor' })),
+      data: restore.map((t) => ({ name: t.name, type: 'tutor', studentId: t.studentId ?? null })),
       select: { id: true, name: true },
     })
     if (created.length !== restore.length || created.some((row, i) => row.name !== restore[i].name)) {

@@ -15,7 +15,7 @@ export async function loadPublishPlan(termId: number): Promise<PublishPlan> {
   const [submissions, shifts] = await Promise.all([
     prisma.availabilitySubmission.findMany({
       where: { termId },
-      select: { id: true, name: true, status: true, subjectsRaw: true, availabilityChanged: true },
+      select: { id: true, name: true, status: true, subjectsRaw: true, availabilityChanged: true, studentId: true },
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
     prisma.plannedShift.findMany({ where: { submission: { termId } } }),
@@ -90,13 +90,18 @@ export async function publishTerm(termId: number) {
         end: s.end,
         location: s.location as Building,
       })),
+      studentId: t.studentId,
     }));
 
     // Subjects and shifts go with them (onDelete: Cascade).
     await tx.tutor.deleteMany({ where: { type: "tutor" } });
 
     const created = await tx.tutor.createManyAndReturn({
-      data: plan.tutors.map((t) => ({ name: t.name, type: "tutor" })),
+      data: plan.tutors.map((t) => ({
+        name: t.name,
+        type: "tutor",
+        studentId: t.studentId ?? null,
+      })),
       select: { id: true, name: true },
     });
     // Rows come back in the order they were sent. Check rather than assume,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hhmmToMinutes, type Building, type Weekday } from "./centerHours";
 import { parseCourseCodes } from "./courseCodes";
 import type { Shift } from "./planner";
-import { SUBJECT_AREAS, WEBSITE_SECTIONS, fieldSuggestions, planPublish, type PublishSubmission } from "./publish";
+import { SUBJECT_AREAS, WEBSITE_SECTIONS, fieldSuggestions, planPublish, samePublicRows, type PublishSubmission } from "./publish";
 
 function submission(
   id: number,
@@ -257,5 +257,28 @@ describe("fieldSuggestions", () => {
   it("offers every section when nothing is on the schedule yet", () => {
     expect(fieldSuggestions([])).toEqual(WEBSITE_SECTIONS);
     expect(fieldSuggestions(["", "  "])).toEqual(WEBSITE_SECTIONS);
+  });
+});
+
+describe("student IDs in a publish", () => {
+  const shifts = [
+    { id: "a", tutorId: 1, day: "Monday" as const, building: "MS-112" as const, start: 540, end: 720 },
+  ];
+
+  it("carries the ID, so days off still find the tutor after publishing again", () => {
+    const { tutors } = planPublish(
+      [submission(1, "Alex Rivera", "Math 71", { studentId: "9999901" })],
+      shifts,
+    );
+    expect(tutors[0].studentId).toBe("9999901");
+  });
+
+  it("doesn't call the schedule changed because an older publish has no IDs", () => {
+    const [withId] = planPublish(
+      [submission(1, "Alex Rivera", "Math 71", { studentId: "9999901" })],
+      shifts,
+    ).tutors;
+    const [without] = planPublish([submission(1, "Alex Rivera", "Math 71")], shifts).tutors;
+    expect(samePublicRows([withId], [without])).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { dayOffAlertMessage, dayOffReceiptMessage, type DayOffNotice } from "@/utils/dayOffEmail";
 import { submissionAlertMessage, type SubmissionAlert } from "@/utils/submissionAlert";
 import { submissionReceiptMessage, type SubmissionReceipt } from "@/utils/submissionReceipt";
 
@@ -10,7 +11,7 @@ import { submissionReceiptMessage, type SubmissionReceipt } from "@/utils/submis
  */
 
 type MailEnv = Partial<
-  Record<"NODE_ENV" | "GMAIL_USER" | "GMAIL_APP_PASSWORD" | "ALERT_EMAIL", string>
+  Record<"NODE_ENV" | "GMAIL_USER" | "GMAIL_APP_PASSWORD" | "ALERT_EMAIL" | "DAY_OFF_EMAIL", string>
 >;
 
 export type MailTransport = {
@@ -123,6 +124,43 @@ export function sendSubmissionReceipt(
   return send(
     "tutor receipt",
     (alertTo) => ({ to: tutorEmail, replyTo: alertTo, ...submissionReceiptMessage(receipt) }),
+    env,
+    transport,
+  );
+}
+
+/**
+ * Tells William a tutor can't make a shift, or can after all. DAY_OFF_EMAIL
+ * sends these to other people too, without touching the availability alerts.
+ */
+export function sendDayOffAlert(
+  notice: DayOffNotice,
+  env: MailEnv = process.env,
+  transport?: MailTransport,
+): Promise<SendResult> {
+  return send(
+    "day off alert",
+    (alertTo) => ({
+      to: env.DAY_OFF_EMAIL?.trim() || alertTo,
+      replyTo: notice.email ?? alertTo,
+      ...dayOffAlertMessage(notice),
+    }),
+    env,
+    transport,
+  );
+}
+
+/** Gives the tutor a copy, which also tells them if someone else used their ID. */
+export function sendDayOffReceipt(
+  notice: DayOffNotice,
+  tutorEmail: string,
+  code: string,
+  env: MailEnv = process.env,
+  transport?: MailTransport,
+): Promise<SendResult> {
+  return send(
+    "day off receipt",
+    (alertTo) => ({ to: tutorEmail, replyTo: alertTo, ...dayOffReceiptMessage(notice, code) }),
     env,
     transport,
   );

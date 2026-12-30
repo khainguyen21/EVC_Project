@@ -4,12 +4,15 @@ import { sortSchedules } from '@/utils/sortSchedules'
 import { z } from 'zod'
 import { touchScheduleTimestamp } from '@/lib/touchSettings'
 import { requireAdmin } from '@/lib/session'
+import { studentIdSchema } from '@/utils/submission'
 
 const updateTutorSchema = z.object({
   name: z.string().min(1, 'Name cannot be empty'),
   type: z.enum(['tutor', 'professor', 'staff']).refine(Boolean, {
     error: 'Type must be tutor, professor, or staff',
   }),
+  // For the day-off form. "" clears it; left out, it stays as it is.
+  studentId: z.union([z.literal(''), studentIdSchema]).optional(),
 })
 
 
@@ -60,14 +63,20 @@ export async function PUT(
 
     const validation = updateTutorSchema.safeParse(body)
     if (!validation.success) {
-      return NextResponse.json({ error: validation.error.format() }, { status: 400 })
+      const idProblem = validation.error.issues.find((issue) => issue.path[0] === 'studentId')
+      return NextResponse.json(
+        { error: idProblem ? 'Student ID must be exactly 7 digits' : validation.error.format() },
+        { status: 400 },
+      )
     }
+    const { studentId } = validation.data
 
     const updatedTutor = await prisma.tutor.update({
       where: { id },
       data: {
         name: validation.data.name,
         type: validation.data.type,
+        ...(studentId !== undefined && { studentId: studentId || null }),
         editedOnManageStaffAt: new Date(),
       }
     })

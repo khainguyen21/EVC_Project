@@ -1,4 +1,5 @@
 import type { ScheduleEntry, Tutor } from "@/types";
+import { isOffNow } from "./isOffNow";
 
 // Campus timezone — schedules are wall-clock times at EVC (San Jose, CA).
 const CAMPUS_TIME_ZONE = "America/Los_Angeles";
@@ -110,7 +111,8 @@ export function getSlotStatus(
 
 /**
  * The tutor's best current availability: an active shift wins over an
- * upcoming one; among upcoming shifts the earliest start wins.
+ * upcoming one; among upcoming shifts the earliest start wins. A shift they're
+ * off for doesn't count, so nobody walks over for nothing.
  */
 export function getTutorAvailability(
   tutor: Tutor,
@@ -121,6 +123,9 @@ export function getTutorAvailability(
   for (const slot of tutor.schedule) {
     const status = getSlotStatus(slot, now);
     if (!status) continue;
+    // A shift starting soon is judged at the minute it starts.
+    const moment = status === "now" ? now : { ...now, minutes: toMinutes(slot.start)! };
+    if (isOffNow(tutor.daysOff ?? [], moment)) continue;
     if (status === "now") return { status, slot };
     // getSlotStatus already returned non-null, so start is guaranteed parseable.
     if (!best || toMinutes(slot.start)! < toMinutes(best.slot.start)!) {

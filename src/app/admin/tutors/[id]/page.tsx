@@ -36,6 +36,7 @@ type TutorDetail = {
   id: number;
   name: string;
   type: string;
+  studentId: string | null;
   subjects: TutorSubject[];
   schedules: TutorSchedule[];
 };
@@ -57,6 +58,7 @@ export default function EditTutorPage() {
   // Basic Info Form states
   const [name, setName] = useState("");
   const [type, setType] = useState("tutor");
+  const [studentId, setStudentId] = useState("");
   const [isSavingBasics, setIsSavingBasics] = useState(false);
 
   // Subject Form states
@@ -92,6 +94,7 @@ export default function EditTutorPage() {
           setTutor(data.tutor);
           setName(data.tutor.name);
           setType(data.tutor.type);
+          setStudentId(data.tutor.studentId ?? "");
         }
         setLoading(false);
       })
@@ -125,7 +128,7 @@ export default function EditTutorPage() {
       await adminFetch(`/api/tutors/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, type }),
+        body: JSON.stringify({ name, type, studentId: type === "tutor" ? studentId.trim() : "" }),
       });
       showToast("Basic info saved successfully!", "success");
     } catch (error) {
@@ -502,6 +505,49 @@ export default function EditTutorPage() {
                 <option value="staff">Staff</option>
               </select>
             </div>
+
+            {type === "tutor" && (
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: "8px" }}
+              >
+                <label
+                  htmlFor="tutor-student-id"
+                  style={{
+                    fontSize: "0.95rem",
+                    fontWeight: "600",
+                    color: "#475569",
+                  }}
+                >
+                  Student ID
+                </label>
+                <input
+                  id="tutor-student-id"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={7}
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                  aria-describedby="tutor-student-id-hint"
+                  style={{
+                    padding: "12px 16px",
+                    border: "2px solid #e2e8f0",
+                    borderRadius: "12px",
+                    fontSize: "1rem",
+                    outline: "none",
+                    transition: "border-color 0.2s",
+                  }}
+                  onFocus={(e) => (e.target.style.borderColor = "#10b981")}
+                  onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
+                />
+                <span
+                  id="tutor-student-id-hint"
+                  style={{ fontSize: "0.85rem", color: "#64748b" }}
+                >
+                  Lets them use the day-off form. Students never see it.
+                </span>
+              </div>
+            )}
 
             <button
               type="submit"
