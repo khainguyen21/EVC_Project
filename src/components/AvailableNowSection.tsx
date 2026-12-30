@@ -132,6 +132,7 @@ const AvailableNowSection = ({ tutors, now, term, status }: Props) => {
               tutor={tutor}
               displaySubjects={tutor.subjects.map((s) => s.name)}
               now={now}
+              clock={now}
             />
           </div>
         ))}

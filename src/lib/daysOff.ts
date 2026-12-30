@@ -10,7 +10,7 @@ import { toIsoDate } from "@/lib/terms";
 import type { Term } from "@/types";
 import { getCampusNow, type CampusNow } from "@/utils/availability";
 import {
-  PUBLIC_DAYS,
+  WEEKS_AHEAD,
   addDays,
   upcomingShifts,
   type DatedShift,
@@ -137,13 +137,13 @@ export function emailAboutDaysOff(
   });
 }
 
-/** Days off in the next week by student ID, for the public schedule. */
+/** Every day off from today on by student ID, for the public schedule. */
 export async function publicDaysOff(): Promise<Map<string, DayOff[]>> {
   const byStudent = new Map<string, DayOff[]>();
   try {
     const today = getCampusNow().date;
     const rows = await prisma.dayOff.findMany({
-      where: { date: { gte: new Date(today), lt: new Date(addDays(today, PUBLIC_DAYS)) } },
+      where: { date: { gte: new Date(today), lt: new Date(addDays(today, WEEKS_AHEAD * 7)) } },
       select: { studentId: true, date: true, start: true, end: true },
       orderBy: [{ date: "asc" }, { start: "asc" }],
     });

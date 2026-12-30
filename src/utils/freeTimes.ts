@@ -1,6 +1,7 @@
 import type { ScheduleEntry, Tutor } from "@/types";
-import { toMinutes } from "./availability";
+import { toMinutes, type CampusNow } from "./availability";
 import { WEEKDAYS, toHHMM, type Weekday } from "./centerHours";
+import { addDays, type DayOff } from "./daysOff";
 import { formatTime } from "./formatTime";
 import { sharedTime, type TimeRange } from "./timeOverlap";
 
@@ -26,10 +27,17 @@ export interface Fit extends DayShift {
   shared: TimeRange;
 }
 
+/** A shift that would fit, except that the tutor is off that day. */
+export interface Away extends DayShift {
+  off: DayOff;
+}
+
 export interface FreeTimeResult {
   free: FreeTime;
   /** Earliest first; the longer visit first when two start together. */
   fits: Fit[];
+  /** Usually there at this time, but off on the coming date. Never counted as help. */
+  away: Away[];
   /** Only when nothing fits: that day's nearest shift, if it has any. */
   closest: DayShift | null;
 }
@@ -60,9 +68,51 @@ function gap(a: TimeRange, b: TimeRange): number {
   return Math.max(0, b.start - a.end, a.start - b.end);
 }
 
-/** Every shift on the free time's day, split into the ones that fit and the nearest miss. */
-export function matchFreeTime(matches: TutorMatch[], free: FreeTime): FreeTimeResult {
+/** The date the student would go: the coming one, or next week's once today's free time is over. */
+export function comingDate(free: FreeTime, now: CampusNow): string {
+  const today = new Date(`${now.date}T00:00:00Z`).getUTCDay(); // Sunday is 0
+  const days = (WEEKDAYS.indexOf(free.day) + 1 - today + 7) % 7;
+  return addDays(now.date, days === 0 && free.end <= now.minutes ? 7 : days);
+}
+
+/** The parts of a shift the tutor is really there for. Scraps too short to visit are dropped. */
+function hoursHere(shift: TimeRange, offs: DayOff[]): TimeRange[] {
+  let parts = [shift];
+  for (const off of offs) {
+    parts = parts
+      .flatMap(({ start, end }) => [
+        { start, end: Math.min(end, off.start) },
+        { start: Math.max(start, off.end), end },
+      ])
+      .filter(({ start, end }) => end - start >= MIN_VISIT_MINUTES);
+  }
+  return parts;
+}
+
+const length = ({ start, end }: TimeRange) => end - start;
+
+/** The longest visit the student can make to any of these hours, if one is worth the walk. */
+function bestVisit(hours: TimeRange[], free: FreeTime): TimeRange | undefined {
+  return hours
+    .map((part) => sharedTime(part, free))
+    .filter((visit) => visit !== null)
+    .filter((visit) => length(visit) >= MIN_VISIT_MINUTES)
+    .sort((a, b) => length(b) - length(a))[0];
+}
+
+/**
+ * Every shift on the free time's day, split into the ones that fit, the ones
+ * whose tutor is off that day, and the nearest miss. Without `now` there is no
+ * date to check, so days off are ignored.
+ */
+export function matchFreeTime(
+  matches: TutorMatch[],
+  free: FreeTime,
+  now?: CampusNow,
+): FreeTimeResult {
+  const date = now && comingDate(free, now);
   const fits: Fit[] = [];
+  const away: Away[] = [];
   let closest: DayShift | null = null;
 
   for (const match of matches) {
@@ -72,17 +122,29 @@ export function matchFreeTime(matches: TutorMatch[], free: FreeTime): FreeTimeRe
       if (slot.day !== free.day || start === null || end === null) continue;
 
       const dayShift: DayShift = { ...match, slot, shift: { start, end } };
-      const shared = sharedTime(dayShift.shift, free);
-      if (shared && shared.end - shared.start >= MIN_VISIT_MINUTES) {
+      const offs = (match.tutor.daysOff ?? []).filter(
+        (off) => off.date === date && off.start < end && start < off.end,
+      );
+      const here = hoursHere(dayShift.shift, offs);
+      const shared = bestVisit(here, free);
+      if (shared) {
         fits.push({ ...dayShift, shared });
-      } else if (!closest || gap(dayShift.shift, free) < gap(closest.shift, free)) {
-        closest = dayShift;
+        continue;
+      }
+      if (offs.length > 0 && bestVisit([dayShift.shift], free)) {
+        away.push({ ...dayShift, off: offs[0] });
+      }
+      for (const shift of here) {
+        if (!closest || gap(shift, free) < gap(closest.shift, free)) {
+          closest = { ...dayShift, shift };
+        }
       }
     }
   }
 
   fits.sort((a, b) => a.shared.start - b.shared.start || b.shared.end - a.shared.end);
-  return { free, fits, closest: fits.length > 0 ? null : closest };
+  away.sort((a, b) => a.shift.start - b.shift.start);
+  return { free, fits, away, closest: fits.length > 0 ? null : closest };
 }
 
 /**

@@ -43,7 +43,7 @@ export function dayOffAlertMessage(notice: DayOffNotice): { subject: string; tex
       "",
       cancelled
         ? "The website no longer shows them as off."
-        : "The website shows students that they're off, starting a week before.",
+        : "The website now shows students that they're off.",
       "",
       "See everyone who is off:",
       DAYS_OFF_URL,

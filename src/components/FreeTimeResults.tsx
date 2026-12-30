@@ -4,7 +4,9 @@ import {
   type FitKind,
   type FreeTimeResult,
 } from "@/utils/freeTimes";
-import { dayOffNote } from "@/utils/daysOff";
+import type { CampusNow } from "@/utils/availability";
+import { missedPart, shiftDaysOff, shortDay } from "@/utils/daysOff";
+import DayOffNotes from "./DayOffNotes";
 import LocationBadge from "./LocationBadge";
 import { TutorName } from "./TutorCard";
 import styles from "./SchedulePage.module.css";
@@ -16,6 +18,7 @@ interface Props {
   kind: FitKind;
   /** Set outside the term, when nobody should go yet. */
   closedNote: { title: string; text: string } | null;
+  clock?: CampusNow;
 }
 
 /**
@@ -23,7 +26,7 @@ interface Props {
  * go. The time to go is written out as "Go 1:00 PM – 2:30 PM", so there is
  * nothing to work out from a picture or a color.
  */
-const FreeTimeResults = ({ results, courseLabel, kind, closedNote }: Props) => {
+const FreeTimeResults = ({ results, courseLabel, kind, closedNote, clock }: Props) => {
   if (results.length === 0) {
     return (
       <p className={styles.freeNone}>Add a time you’re free to see what fits.</p>
@@ -33,7 +36,7 @@ const FreeTimeResults = ({ results, courseLabel, kind, closedNote }: Props) => {
   // The instruction is the same for every day, so only the first list gets it.
   const firstList = results.findIndex(({ fits }) => fits.length > 0);
 
-  return results.map(({ free, fits, closest }, index) => (
+  return results.map(({ free, fits, away, closest }, index) => (
     <section key={index} className={styles.subject}>
       <div className={`${styles.subjectHead} ${styles.freeSign}`}>
         <h2 className={styles.subjectTitle}>{free.day}</h2>
@@ -58,6 +61,11 @@ const FreeTimeResults = ({ results, courseLabel, kind, closedNote }: Props) => {
             <>
               Closest on {free.day}: <strong>{formatRange(closest.shift)}</strong> with{" "}
               {closest.tutor.name} in {closest.slot.location}.
+            </>
+          ) : away.length > 0 ? (
+            <>
+              {away.length === 1 ? "The person below is" : "The people below are"} off, so
+              try another day.
             </>
           ) : (
             <>There is none at all on {free.day}, so try another day.</>
@@ -98,8 +106,12 @@ const FreeTimeResults = ({ results, courseLabel, kind, closedNote }: Props) => {
                   <TutorName tutor={tutor} />
                 </h3>
                 <p className={styles.tutorCourses}>{courses.join(", ")}</p>
-                {dayOffNote(slot, tutor.daysOff) && (
-                  <p className={styles.offNote}>{dayOffNote(slot, tutor.daysOff)}</p>
+                {clock && (
+                  <DayOffNotes
+                    slot={slot}
+                    daysOff={shiftDaysOff(slot, tutor.daysOff, clock)}
+                    now={clock}
+                  />
                 )}
                 {/* Only when it adds something: the same hours twice is noise. */}
                 {(shift.start !== shared.start || shift.end !== shared.end) && (
@@ -109,6 +121,48 @@ const FreeTimeResults = ({ results, courseLabel, kind, closedNote }: Props) => {
             ))}
           </ul>
         </>
+      )}
+
+      {/* Usually there at this time, so say why they're missing from the list. */}
+      {away.length > 0 && (
+        <ul className={`${styles.tutorGrid} ${styles.fitList}`}>
+          {away.map(({ tutor, courses, slot, shift, off }) => {
+            const missed = missedPart(slot, off);
+            return (
+              <li
+                key={`${tutor.id ?? tutor.name}-${shift.start}-${slot.location}`}
+                className={styles.tutor}
+              >
+                <div className={styles.fitHead}>
+                  <p className={`${styles.fitTime} ${styles.fitAway}`}>
+                    Not here <span className={styles.offPart}>{shortDay(off.date)}</span>
+                    {missed !== "whole shift" && (
+                      <>
+                        , <span className={styles.offPart}>{missed}</span>
+                      </>
+                    )}
+                  </p>
+                  <LocationBadge location={slot.location} />
+                </div>
+                <h3 className={styles.tutorName}>
+                  <TutorName tutor={tutor} />
+                </h3>
+                <p className={styles.tutorCourses}>{courses.join(", ")}</p>
+                {/* The heading already gives this date, so only the later ones. */}
+                {clock && (
+                  <DayOffNotes
+                    slot={slot}
+                    daysOff={shiftDaysOff(slot, tutor.daysOff, clock).filter(
+                      ({ date }) => date !== off.date,
+                    )}
+                    now={clock}
+                  />
+                )}
+                <p className={styles.fitDetail}>Usual shift: {formatRange(shift)}</p>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   ));

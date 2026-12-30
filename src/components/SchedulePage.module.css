@@ -972,10 +972,36 @@ a.plate:hover {
   font-weight: 700;
 }
 
+/* More than a week away: good to know, but nothing changes this week. */
+.offNoteLater {
+  color: var(--muted);
+}
+
+.offPart {
+  white-space: nowrap;
+}
+
+.offMore {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--green-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .slotDimmed {
   opacity: 0.38;
 }
 
+.slotOff {
+  background: var(--soon-bg);
+}
+
+/* After .slotOff: a tutor who is here but leaves early is still here now. */
 .slotNow {
   background: var(--now-bg);
 }
@@ -1144,6 +1170,11 @@ a.plate:hover {
   font-weight: 800;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
+}
+
+/* Nobody to go to, so it doesn't look like a time to go. */
+.fitAway {
+  color: var(--soon-ink);
 }
 
 .fitDetail {

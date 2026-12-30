@@ -2,8 +2,9 @@ import { GraduationCap, IdCard } from "lucide-react";
 import type { Tutor, Day } from "@/types";
 import type { CampusNow } from "@/utils/availability";
 import { getSlotStatus } from "@/utils/availability";
-import { dayOffNote } from "@/utils/daysOff";
+import { isSoon, shiftDaysOff } from "@/utils/daysOff";
 import { isOffNow } from "@/utils/isOffNow";
+import DayOffNotes from "./DayOffNotes";
 import LocationBadge from "./LocationBadge";
 import styles from "./SchedulePage.module.css";
 
@@ -11,7 +12,10 @@ interface Props {
   tutor: Tutor;
   displaySubjects: string[];
   selectedDay?: Day;
+  /** Set only while tutoring is running, for the "Now" marker. */
   now?: CampusNow;
+  /** The campus clock, which runs on closed days too, for the days off. */
+  clock?: CampusNow;
 }
 
 // Faculty are usually entered as "Professor Kim"; this catches the ones that
@@ -55,7 +59,10 @@ export const TutorName = ({ tutor }: { tutor: Tutor }) => {
   return tutor.name;
 };
 
-const TutorCard = ({ tutor, displaySubjects, selectedDay, now }: Props) => {
+/** "11:00 AM" that never splits, so a narrow phone breaks after the dash. */
+const oneLine = (time: string) => time.replace(" ", "\u00a0");
+
+const TutorCard = ({ tutor, displaySubjects, selectedDay, now, clock }: Props) => {
   return (
     <article className={styles.tutor}>
       <h3 className={styles.tutorName}>
@@ -70,13 +77,15 @@ const TutorCard = ({ tutor, displaySubjects, selectedDay, now }: Props) => {
           // A dimmed row (filtered to another day) must not also glow "Now"
           const isActive =
             status === "now" && !isDimmed && !isOffNow(tutor.daysOff ?? [], now!);
-          const offNote = dayOffNote(slot, tutor.daysOff);
+          const daysOff = clock ? shiftDaysOff(slot, tutor.daysOff, clock) : [];
+          const isOffSoon = daysOff.length > 0 && isSoon(daysOff[0], clock!);
           return (
             <li
               key={index}
               className={[
                 styles.slot,
                 isDimmed && styles.slotDimmed,
+                isOffSoon && !isDimmed && styles.slotOff,
                 isActive && styles.slotNow,
               ]
                 .filter(Boolean)
@@ -92,8 +101,8 @@ const TutorCard = ({ tutor, displaySubjects, selectedDay, now }: Props) => {
                 {isActive && <span className={styles.nowTag}>Now</span>}
               </span>
               <span className={styles.slotTime}>
-                {slot.startTime} – {slot.endTime}
-                {offNote && <span className={styles.offNote}>{offNote}</span>}
+                {oneLine(slot.startTime)} – {oneLine(slot.endTime)}
+                {clock && <DayOffNotes slot={slot} daysOff={daysOff} now={clock} />}
               </span>
               <LocationBadge location={slot.location} />
             </li>

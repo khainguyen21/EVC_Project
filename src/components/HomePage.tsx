@@ -60,7 +60,7 @@ const HomePage = ({ term }: Props) => {
   const openFreeTimesRef = useRef<HTMLButtonElement>(null);
   const courseLabel = trimmedQuery || courseFilter;
   const freeResults = freeMode
-    ? freeTimes.map((free) => matchFreeTime(tutorMatches, free))
+    ? freeTimes.map((free) => matchFreeTime(tutorMatches, free, now))
     : [];
   const closedNote = outsideTermNote(campusStatus, term);
   const fitKind: FitKind = closedNote ? "match" : courseLabel ? "help" : "here";
@@ -261,6 +261,7 @@ const HomePage = ({ term }: Props) => {
                     courseLabel={courseLabel}
                     kind={fitKind}
                     closedNote={closedNote}
+                    clock={now}
                   />
                 ) : visibleSections.length > 0 ? (
                   visibleSections.map(({ field, tutors: sectionTutors }) => (
@@ -270,6 +271,7 @@ const HomePage = ({ term }: Props) => {
                       tutors={sectionTutors}
                       selectedDay={dayFilter || undefined}
                       now={liveNow}
+                      clock={now}
                     />
                   ))
                 ) : (

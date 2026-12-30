@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { ScheduleEntry, Term } from "@/types";
 import { toMinutes, type CampusNow } from "./availability";
 import { SLOT_MINUTES, toHHMM } from "./centerHours";
+import { daysOffLeft } from "./daysOffLeft";
 import { formatTime } from "./formatTime";
 import type { DayOff } from "./isOffNow";
 import { getCampusStatus } from "./term";
@@ -11,8 +12,8 @@ export type { DayOff };
 /** How far ahead a tutor can plan a day off. */
 export const WEEKS_AHEAD = 8;
 
-/** The public schedule only shows days off this close, so each weekday means one date. */
-export const PUBLIC_DAYS = 7;
+/** A day off this close changes the coming week, so the schedule marks it in amber. */
+export const SOON_DAYS = 7;
 
 /** One of a tutor's shifts on a real date, e.g. Thursday, January 14, 1:00-4:00 PM. */
 export interface DatedShift {
@@ -147,26 +148,29 @@ export function timesInside(shift: { start: number; end: number }): number[] {
   return [...times, shift.end];
 }
 
-/** The day off that touches a weekly shift, from the few days the public list carries. */
-export function dayOffFor(
+/** The days off still to come that touch a weekly shift, soonest first. */
+export function shiftDaysOff(
   slot: Pick<ScheduleEntry, "day" | "start" | "end">,
   daysOff: DayOff[] = [],
-): DayOff | undefined {
+  now: CampusNow,
+): DayOff[] {
   const start = toMinutes(slot.start);
   const end = toMinutes(slot.end);
-  if (start === null || end === null) return undefined;
-  return daysOff.find((d) => weekdayOf(d.date) === slot.day && d.start < end && start < d.end);
+  if (start === null || end === null) return [];
+  return daysOffLeft(daysOff, now)
+    .filter((d) => weekdayOf(d.date) === slot.day && d.start < end && start < d.end)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
 }
 
-/** "Off Thu, Jan 14", with the times when it's only part of the shift. */
-export function dayOffNote(
-  slot: Pick<ScheduleEntry, "day" | "start" | "end">,
-  daysOff: DayOff[] = [],
-): string | null {
-  const off = dayOffFor(slot, daysOff);
-  if (!off) return null;
+/** Whether a day off falls in the coming week, today included. */
+export function isSoon(off: DayOff, now: CampusNow): boolean {
+  return off.date < addDays(now.date, SOON_DAYS);
+}
+
+/** What the tutor misses of a shift: "whole shift", or "12:00 PM – 1:00 PM". */
+export function missedPart(slot: Pick<ScheduleEntry, "start" | "end">, off: DayOff): string {
   const wholeShift = off.start <= toMinutes(slot.start)! && off.end >= toMinutes(slot.end)!;
-  return `Off ${shortDay(off.date)}${wholeShift ? "" : `, ${timeRange(off)}`}`;
+  return wholeShift ? "whole shift" : timeRange(off);
 }
 
 /** When help really ends today: the shift's end, or earlier if the tutor leaves early. */

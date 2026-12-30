@@ -3,9 +3,11 @@ import type { ScheduleEntry, Term } from "@/types";
 import {
   addDays,
   checkRequest,
-  dayOffNote,
   dayOffRequestSchema,
   helpEnds,
+  isSoon,
+  missedPart,
+  shiftDaysOff,
   shortDay,
   timesInside,
   upcomingShifts,
@@ -141,15 +143,37 @@ describe("checkRequest", () => {
 describe("what students see", () => {
   const off = { date: "2027-03-04", start: 780, end: 960 };
 
-  it("notes the day off on the right shift only", () => {
-    expect(dayOffNote(thursday, [off])).toBe("Off Thu, Mar 4");
-    expect(dayOffNote(slot("Tuesday", "13:00", "16:00"), [off])).toBeNull();
-    expect(dayOffNote(slot("Thursday", "09:00", "12:00"), [off])).toBeNull();
-    expect(dayOffNote(thursday, undefined)).toBeNull();
+  const monday = at("2027-03-01", 600);
+
+  it("puts a day off on the right shift only", () => {
+    expect(shiftDaysOff(thursday, [off], monday)).toEqual([off]);
+    expect(shiftDaysOff(slot("Tuesday", "13:00", "16:00"), [off], monday)).toEqual([]);
+    expect(shiftDaysOff(slot("Thursday", "09:00", "12:00"), [off], monday)).toEqual([]);
+    expect(shiftDaysOff(slot("Thursday", "16:00", "18:00"), [off], monday)).toEqual([]);
+    expect(shiftDaysOff(slot("Thursday", "noon", "16:00"), [off], monday)).toEqual([]);
+    expect(shiftDaysOff(thursday, undefined, monday)).toEqual([]);
   });
 
-  it("gives the times when it's only part of the shift", () => {
-    expect(dayOffNote(thursday, [{ ...off, end: 840 }])).toBe("Off Thu, Mar 4, 1:00 PM – 2:00 PM");
+  it("lists several Thursdays soonest first, however far ahead", () => {
+    const dates = ["2027-04-22", "2027-03-04", "2027-03-11"];
+    const many = dates.map((date) => ({ ...off, date }));
+    expect(shiftDaysOff(thursday, many, monday).map((d) => d.date)).toEqual([
+      "2027-03-04",
+      "2027-03-11",
+      "2027-04-22",
+    ]);
+  });
+
+  it("calls a day off soon for seven days, today included", () => {
+    expect(isSoon(off, at("2027-02-25"))).toBe(false);
+    expect(isSoon(off, at("2027-02-26"))).toBe(true);
+    expect(isSoon(off, at("2027-03-04"))).toBe(true);
+  });
+
+  it("says whole shift, or which part", () => {
+    expect(missedPart(thursday, off)).toBe("whole shift");
+    expect(missedPart(thursday, { ...off, end: 840 })).toBe("1:00 PM – 2:00 PM");
+    expect(missedPart(thursday, { ...off, start: 900 })).toBe("3:00 PM – 4:00 PM");
   });
 
   it("ends help early when the tutor leaves early", () => {

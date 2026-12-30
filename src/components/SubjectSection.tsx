@@ -11,9 +11,10 @@ interface Props {
   tutors: Tutor[];
   selectedDay?: Day;
   now?: CampusNow;
+  clock?: CampusNow;
 }
 
-const SubjectSection = ({ fieldName, tutors, selectedDay, now }: Props) => {
+const SubjectSection = ({ fieldName, tutors, selectedDay, now, clock }: Props) => {
   const sortedTutors = sortTutorsByType(tutors);
   return (
     <section className={styles.subject}>
@@ -37,6 +38,7 @@ const SubjectSection = ({ fieldName, tutors, selectedDay, now }: Props) => {
               displaySubjects={displaySubjects}
               selectedDay={selectedDay}
               now={now}
+              clock={clock}
             />
           );
         })}
