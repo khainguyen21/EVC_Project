@@ -40,6 +40,8 @@ export interface FreeTimeResult {
   away: Away[];
   /** Only when nothing fits: that day's nearest shift, if it has any. */
   closest: DayShift | null;
+  /** Set when campus is closed on the date they would go; the lists are then empty. */
+  holiday: { name: string; date: string } | null;
 }
 
 /** A shorter visit than this isn't worth the walk. */
@@ -73,6 +75,20 @@ export function comingDate(free: FreeTime, now: CampusNow): string {
   const today = new Date(`${now.date}T00:00:00Z`).getUTCDay(); // Sunday is 0
   const days = (WEEKDAYS.indexOf(free.day) + 1 - today + 7) % 7;
   return addDays(now.date, days === 0 && free.end <= now.minutes ? 7 : days);
+}
+
+/**
+ * The name of the closed day on the date the student would go, such as
+ * "Presidents' Day", or null when campus is open that day.
+ */
+export function comingHoliday(
+  free: FreeTime,
+  now: CampusNow,
+  holidays: { date: string; name: string }[],
+): string | null {
+  const visitDate = comingDate(free, now);
+  const holiday = holidays.find((h) => h.date === visitDate);
+  return holiday?.name ?? null;
 }
 
 /** The parts of a shift the tutor is really there for. Scraps too short to visit are dropped. */
@@ -109,8 +125,13 @@ export function matchFreeTime(
   matches: TutorMatch[],
   free: FreeTime,
   now?: CampusNow,
+  holidays: { date: string; name: string }[] = [],
 ): FreeTimeResult {
   const date = now && comingDate(free, now);
+  const name = now && comingHoliday(free, now, holidays);
+  if (date && name) {
+    return { free, fits: [], away: [], closest: null, holiday: { name, date } };
+  }
   const fits: Fit[] = [];
   const away: Away[] = [];
   let closest: DayShift | null = null;
@@ -144,7 +165,7 @@ export function matchFreeTime(
 
   fits.sort((a, b) => a.shared.start - b.shared.start || b.shared.end - a.shared.end);
   away.sort((a, b) => a.shift.start - b.shift.start);
-  return { free, fits, away, closest: fits.length > 0 ? null : closest };
+  return { free, fits, away, closest: fits.length > 0 ? null : closest, holiday: null };
 }
 
 /**
