@@ -60,7 +60,7 @@ const HomePage = ({ term }: Props) => {
   const openFreeTimesRef = useRef<HTMLButtonElement>(null);
   const courseLabel = trimmedQuery || courseFilter;
   const freeResults = freeMode
-    ? freeTimes.map((free) => matchFreeTime(tutorMatches, free, now))
+    ? freeTimes.map((free) => matchFreeTime(tutorMatches, free, now, term?.holidays))
     : [];
   const closedNote = outsideTermNote(campusStatus, term);
   const fitKind: FitKind = closedNote ? "match" : courseLabel ? "help" : "here";

@@ -36,7 +36,7 @@ const FreeTimeResults = ({ results, courseLabel, kind, closedNote, clock }: Prop
   // The instruction is the same for every day, so only the first list gets it.
   const firstList = results.findIndex(({ fits }) => fits.length > 0);
 
-  return results.map(({ free, fits, away, closest }, index) => (
+  return results.map(({ free, fits, away, closest, holiday }, index) => (
     <section key={index} className={styles.subject}>
       <div className={`${styles.subjectHead} ${styles.freeSign}`}>
         <h2 className={styles.subjectTitle}>{free.day}</h2>
@@ -54,7 +54,12 @@ const FreeTimeResults = ({ results, courseLabel, kind, closedNote, clock }: Prop
         </p>
       )}
 
-      {fits.length === 0 ? (
+      {holiday ? (
+        <p className={styles.fitClosed}>
+          <strong>Closed for {holiday.name}</strong> on {shortDay(holiday.date)}. Try
+          another day.
+        </p>
+      ) : fits.length === 0 ? (
         <p className={styles.freeNone}>
           No tutoring{courseLabel && ` for ${courseLabel}`} fits this time.{" "}
           {closest ? (

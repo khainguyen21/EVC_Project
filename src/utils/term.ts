@@ -73,7 +73,7 @@ export function formatTermDate(isoDate: string): string {
 /**
  * What the free times list says when its hours don't apply right now, so it
  * never sends a student to an empty room. Null while the term is running. A
- * holiday is only one day of a weekly list, so the banner covers that.
+ * holiday is only one day of a weekly list, so comingHoliday handles that.
  */
 export function outsideTermNote(
   status: CampusStatus | undefined,

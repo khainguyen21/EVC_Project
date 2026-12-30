@@ -256,3 +256,24 @@ describe("the time pickers", () => {
     expect(nextFreeTime([]).day).toBe("Monday");
   });
 });
+
+describe("matchFreeTime on a closed day", () => {
+  const holidays = [{ date: "2027-02-15", name: "Presidents' Day" }];
+  const thursday = { date: "2027-02-11", day: "Thursday", minutes: 600 };
+  const matches = [tutor("Ann", ["Monday", "13:00", "16:00"])];
+
+  it("offers nobody and names the holiday", () => {
+    const result = matchFreeTime(matches, free("Monday", "12:00", "14:00"), thursday, holidays);
+    expect(result).toMatchObject({
+      fits: [],
+      away: [],
+      closest: null,
+      holiday: { name: "Presidents' Day", date: "2027-02-15" },
+    });
+  });
+
+  it("leaves other days alone", () => {
+    const result = matchFreeTime(matches, free("Friday", "12:00", "14:00"), thursday, holidays);
+    expect(result.holiday).toBeNull();
+  });
+});
