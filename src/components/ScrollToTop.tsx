@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import styles from "./ScrollToTop.module.css";
 
 const ScrollToTop = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -35,12 +36,17 @@ const ScrollToTop = () => {
 
   return (
     <button
+      type="button"
       // ${}: Anything inside these brackets is treated as code.
-      className={`back-to-top ${isVisible ? "visible" : ""}`}
+      className={`${styles.sign} ${isVisible ? styles.shown : ""}`}
       onClick={scrollToTop}
       aria-label="Scroll to top"
     >
-      <span className="back-to-top__icon">↑</span>
+      {/* A highway-sign arrow: a wide head on a thick shaft. */}
+      <svg className={styles.arrow} viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M10 1l9 9.5h-5.5V19h-7v-8.5H1z" fill="currentColor" />
+      </svg>
+      <span className={styles.word}>Top</span>
     </button>
   );
 };
