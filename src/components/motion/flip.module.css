@@ -1,0 +1,90 @@
+/* One flip clock card. Each half is a window onto a full-height digit, so the
+   two halves line up into one number with a hinge between them. White with
+   green digits, so the clock reads as part of the road sign it sits on. */
+
+.card {
+  --card-h: 2.25rem;
+  position: relative;
+  display: inline-block;
+  width: 1.625rem;
+  height: var(--card-h);
+  border-radius: 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--card-h);
+  text-align: center;
+  perspective: 160px;
+}
+
+.top,
+.bottom {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--guide);
+}
+
+.top {
+  top: 0;
+  border-radius: 6px 6px 0 0;
+  /* The hinge line. */
+  box-shadow: inset 0 -1px 0 rgba(0, 103, 75, 0.45);
+}
+
+.bottom {
+  bottom: 0;
+  border-radius: 0 0 6px 6px;
+}
+
+.top > span,
+.bottom > span {
+  display: block;
+  height: var(--card-h);
+}
+
+/* Pulls the digit up so the bottom window shows its lower half. */
+.bottom > span {
+  margin-top: calc(var(--card-h) / -2);
+}
+
+/* LESSON: the two flaps are halves of one turning card. The old top folds
+   down to edge-on (-90deg), then the new bottom carries on from edge-on to
+   flat. "backwards" holds the bottom flap edge-on while it waits its turn. */
+.flapTop {
+  transform-origin: bottom;
+  backface-visibility: hidden;
+  animation: foldDown calc(var(--motion-slow) / 2) ease-in forwards;
+}
+
+.flapBottom {
+  transform-origin: top;
+  animation: landDown calc(var(--motion-slow) / 2) var(--ease-out)
+    calc(var(--motion-slow) / 2) backwards;
+}
+
+@keyframes foldDown {
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes landDown {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+
+/* The new digit simply appears: the bottom flap already shows it. */
+@media (prefers-reduced-motion: reduce) {
+  .flapTop {
+    display: none;
+  }
+
+  .flapBottom {
+    animation: none;
+  }
+}

@@ -12,6 +12,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import AvailableNowSection from "@/components/AvailableNowSection";
 import NetTutorBox from "@/components/NetTutorBox";
 import SignTop from "@/components/SignTop";
+import WelcomeLine from "@/components/WelcomeLine";
 import { overpass } from "@/components/fonts";
 import { ROOMS } from "@/components/LocationBadge";
 import { useFreeTimes } from "@/hooks/useFreeTimes";
@@ -83,6 +84,7 @@ const HomePage = ({ term }: Props) => {
               <SignTop />
 
               <h1 className={styles.title}>EVC Tutor Schedule</h1>
+              <WelcomeLine now={now} />
               <p className={styles.lede}>
                 {term ? (
                   <>
