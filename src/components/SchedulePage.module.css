@@ -218,6 +218,12 @@ a.plate:hover {
   visibility: hidden;
 }
 
+/* Never seen. As wide as a long date, so the sign doesn't jump when the real
+   one arrives. It lives here to keep a wrong date out of the page's HTML. */
+.todayWaiting > p:first-child::before {
+  content: "Today is Wednesday, September\00a0 30,\00a0 2026";
+}
+
 .clockCards {
   display: flex;
   align-items: center;
@@ -1275,6 +1281,13 @@ a.plate:hover {
 
   .freeDay {
     grid-column: 1 / -1;
+  }
+}
+
+/* The narrowest phones: less padding, so "12:00 PM" isn't cut off. */
+@media (max-width: 340px) {
+  .freeRow .select {
+    padding-inline: 6px;
   }
 }
 
